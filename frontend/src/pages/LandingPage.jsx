@@ -580,7 +580,7 @@ const LandingHeatmap = () => {
     map.on('load', async () => {
       try {
         const res = await fetch(
-          'https://raw.githubusercontent.com/dosm-malaysia/data-open/main/datasets/geodata/administrative_1_state.geojson'
+          '/data/malaysia-states.geojson'
         );
         if (!res.ok) throw new Error('Failed to load GeoJSON');
         const geojson = await res.json();
