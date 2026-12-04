@@ -70,7 +70,7 @@ const LiveArticleStream = ({ onApply }) => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.2 }}
-        className="border border-[#e5e5e5] dark:border-[#222] bg-white dark:bg-[#0a0a0a] mb-3"
+        className="live-article-signal border border-[#e5e5e5] dark:border-[#222] bg-white dark:bg-[#0a0a0a] mb-3"
       >
         <div className="flex items-center gap-3 px-3 py-2">
           <div className={`relative flex-shrink-0 ${pulse ? 'animate-pulse' : ''}`}>

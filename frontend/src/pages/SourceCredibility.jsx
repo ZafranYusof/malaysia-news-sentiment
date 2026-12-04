@@ -62,6 +62,8 @@ const getSparklineColor = (score) => {
 };
 
 // Compute a numeric bias score from sentiment counts (-100 = all neg, +100 = all pos)
+const getSourceFavicon = (name) => { const domains = { 'Bernama': 'bernama.com', 'The Star': 'thestar.com.my', 'Astro Awani': 'astroawani.com', 'Malaysiakini': 'malaysiakini.com', 'FMT': 'freemalaysiatoday.com', 'Malay Mail': 'malaymail.com', 'The Edge': 'theedgemalaysia.com', 'NST': 'nst.com.my', 'Harian Metro': 'hmetro.com.my', 'Utusan': 'utusan.com.my' }; return domains[name] ? `https://www.google.com/s2/favicons?domain=${domains[name]}&sz=32` : null; };
+
 const computeBiasScore = (positive, negative, neutral) => {
   const total = (positive || 0) + (negative || 0) + (neutral || 0) || 1;
   return ((positive || 0) - (negative || 0)) / total * 100;
@@ -585,7 +587,7 @@ const SourceCredibility = () => {
                 >
                   <div className="flex items-center gap-4">
                     <span className="text-[10px] font-mono text-gray-400 dark:text-[#666] w-4 text-right">{i + 1}</span>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black dark:text-white w-28 truncate">{src.source}</span>
+                    <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-black dark:text-white w-28 truncate">{getSourceFavicon(src.source) && <img className="source-favicon" src={getSourceFavicon(src.source)} alt="" loading="lazy" />}<span className="truncate">{src.source}</span></span>
                     <div className="flex-1 flex items-center gap-2">
                       <div className="flex-1 h-[4px] bg-gray-100 dark:bg-[#222] overflow-hidden">
                         <motion.div initial={{ width: 0 }} animate={{ width: posPct + '%' }} transition={{ duration: 0.6, delay: i * 0.03 }} className="bg-[#4ADE80] h-full" />
@@ -732,7 +734,7 @@ const SourceCredibility = () => {
                       onClick={() => { setSelectedSource(selectedSource?._id === source._id ? null : source); toggleReliability(source); }}
                     >
                       <td className="px-5 py-4">
-                        <p className="font-medium text-black dark:text-white text-sm">{source.name}</p>
+                        <p className="flex items-center gap-2 font-medium text-black dark:text-white text-sm">{getSourceFavicon(source.name) && <img className="source-favicon" src={getSourceFavicon(source.name)} alt="" loading="lazy" />}<span>{source.name}</span></p>
                         {source.url && (
                           <p className="text-xs text-gray-400 dark:text-[#666] truncate mt-0.5">{source.url}</p>
                         )}

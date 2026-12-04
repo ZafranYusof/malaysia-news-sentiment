@@ -503,6 +503,25 @@ const NewsTicker = () => {
   );
 };
 
+// ── Newsroom data anchor ──
+const NewsroomDeskAnchor = () => (
+  <AnimatedSection className="newsroom-anchor py-14 px-6 border-t border-ink/10 dark:border-paper/10 relative" variants={staggerContainer}>
+    <div className="max-w-5xl mx-auto grid md:grid-cols-[.8fr_1.2fr] gap-8 items-center">
+      <motion.div variants={staggerItem}>
+        <p className="text-[10px] uppercase tracking-[0.2em] text-accent font-sans mb-2">02 / Newsroom signal</p>
+        <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper mb-3">Every story leaves a trace.</h2>
+        <p className="text-sm text-ink-muted dark:text-ink-faint leading-relaxed max-w-sm">Sources, topics and sentiment meet in one readable editorial view.</p>
+      </motion.div>
+      <motion.div variants={staggerItem} className="newsroom-desk" aria-label="Editorial news signal visual">
+        <div className="newsroom-scanline" />
+        <div className="newsroom-paper-stack"><span>THE DAILY SIGNAL</span><b>Malaysia / 06.24</b><i /></div>
+        <div className="newsroom-route"><span>BERNAMA</span><i /><span>THE STAR</span><i /><span>FMT</span></div>
+        <div className="newsroom-pulse"><b>LIVE COVERAGE</b><span /><span /><span /></div>
+      </motion.div>
+    </div>
+  </AnimatedSection>
+);
+
 // ── Landing Heatmap (MapLibre GL) ──
 const LandingHeatmap = () => {
   const mapContainer = useRef(null);
@@ -1073,6 +1092,8 @@ const LandingPage = () => {
 
       {/* ─── NEWS TICKER ─── */}
       <NewsTicker />
+
+      <NewsroomDeskAnchor />
 
       {/* ─── FEATURES ─── */}
       <AnimatedSection className="py-16 px-6 relative" id="features" variants={staggerContainer}>

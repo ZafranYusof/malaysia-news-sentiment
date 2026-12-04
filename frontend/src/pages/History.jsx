@@ -212,8 +212,9 @@ const History = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className="history-page newsprint-page max-w-5xl mx-auto">
       {/* Header */}
+      <div className="history-archive-mark mb-3"><i /> Archive / reading record</div>
       <div className="mb-6">
         <div className="flex items-end justify-between">
           <div>
