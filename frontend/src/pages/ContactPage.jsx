@@ -122,7 +122,7 @@ const ContactPage = () => {
   };
 
   const contactInfo = [
-    { icon: Mail, title: 'Email', detail: 'support@mynewssentiment.com', sub: 'We reply within 24 hours' },
+    { icon: Mail, title: 'Email', detail: 'support@mynewssentiment.com', sub: 'Contact address shown in the project site' },
     { icon: MapPin, title: 'Location', detail: 'Universiti Malaysia Pahang Al-Sultan Abdullah', sub: 'Pekan, Pahang, Malaysia' },
     { icon: Clock, title: 'Working Hours', detail: 'Mon - Fri, 9:00 AM - 6:00 PM', sub: 'Malaysia Time (GMT+8)' },
   ];
@@ -161,7 +161,7 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-1">{item.title}</p>
-                  <h3 className="text-sm font-semibold text-ink dark:text-paper">{item.detail}</h3>
+                  <h3 className="text-sm font-semibold text-ink dark:text-paper">{item.title === 'Email' ? <a href={`mailto:${item.detail}`} className="hover:text-accent underline decoration-transparent underline-offset-4 hover:decoration-current">{item.detail}</a> : item.detail}</h3>
                   <p className="text-xs text-ink/40 dark:text-paper/40 mt-0.5">{item.sub}</p>
                 </div>
               </motion.div>
