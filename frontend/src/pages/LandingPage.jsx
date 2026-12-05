@@ -944,8 +944,14 @@ const LandingPage = () => {
       <Navbar isDark={isDark} toggleTheme={toggleTheme} navigate={navigate} />
 
       {/* ─── HERO ─── */}
-      <motion.header ref={heroRef} className="relative pt-32 pb-20 px-6 min-h-[90vh] flex items-center noise-bg" style={{ y: heroY, opacity: heroOpacity }}>
-        <motion.div className="relative max-w-5xl mx-auto text-center w-full" initial="hidden" animate="visible" variants={staggerContainer}>
+      <motion.header ref={heroRef} className="relative pt-32 pb-20 px-6 min-h-[90vh] flex items-center noise-bg overflow-hidden" style={{ y: heroY, opacity: heroOpacity }}>
+        {/* Editorial background image with overlay */}
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <img src="/images/hero-editorial-bg.jpg" alt="" className="w-full h-full object-cover object-right opacity-40 dark:opacity-55" loading="eager" />
+          <div className="absolute inset-0 bg-gradient-to-r from-paper via-paper/85 to-transparent dark:from-[#0a0a0a] dark:via-[#0a0a0a]/80 dark:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent to-transparent dark:from-[#0a0a0a] dark:via-transparent dark:to-transparent" />
+        </div>
+        <motion.div className="relative text-center w-full" initial="hidden" animate="visible" variants={staggerContainer}>
           {/* Masthead bar */}
           <motion.div variants={staggerItem} className="flex items-center justify-center gap-4 mb-8">
             <span className="flex-1 max-w-[80px] h-px bg-ink/20 dark:bg-paper/20"/>
