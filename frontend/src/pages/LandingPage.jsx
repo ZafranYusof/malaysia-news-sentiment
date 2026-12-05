@@ -397,7 +397,9 @@ const NewsroomDeskAnchor = () => (
 const LandingHeatmap = () => {
   const mapContainer = useRef(null);
   const mapRef = useRef(null);
-  const dataRef = useRef({});
+  const [mapReady, setMapReady] = useState(false);
+  const [mapError, setMapError] = useState(false);
+  const [activeFilter, setActiveFilter] = useState('All states');
 
   const sampleData = [
     { state: 'Selangor', avgSentiment: 0.15, articleCount: 93 },
@@ -417,237 +419,88 @@ const LandingHeatmap = () => {
     { state: 'Putrajaya', avgSentiment: 0.25, articleCount: 8 },
     { state: 'Labuan', avgSentiment: 0.00, articleCount: 3 },
   ];
-
-  const getSentimentColor = (val) => {
-    if (val === null || val === undefined) return '#6b7280';
-    if (val > 0.1) return '#4ADE80';
-    if (val > -0.1) return '#FBBF24';
-    return '#FB7185';
-  };
+  const dataByState = useMemo(() => Object.fromEntries(sampleData.map((d)=>[d.state,d])), []);
+  const visibleData = activeFilter === 'All states' ? sampleData : sampleData.filter((d)=>{
+    const label=d.avgSentiment>0.1?'Positive':d.avgSentiment>-0.1?'Neutral':'Negative';
+    return label===activeFilter;
+  });
+  const mapColors = {Positive:'#B66B57',Neutral:'#C59A55',Negative:'#778B84'};
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
-
+    setMapError(false);
     const map = new maplibregl.Map({
       container: mapContainer.current,
       style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-      center: [109.5, 4.0],
-      zoom: 5.2,
-      attributionControl: false,
-      interactive: true,
+      center: [109.5, 4.0], zoom: 5.2, attributionControl: false,
+      interactive: true, cooperativeGestures: true,
     });
-
-    map.scrollZoom.disable();
-    map.boxZoom.disable();
-    map.dragRotate.disable();
-    map.keyboard.disable();
-    mapRef.current = map;
-
-    // Build lookup from sample data
-    const dataLookup = {};
-    sampleData.forEach((d) => { dataLookup[d.state] = d; });
-    dataRef.current = dataLookup;
-
-    // Sentiment color match expression
-    const colorExpr = [
-      'case',
-      ['>', ['coalesce', ['get', 'sentiment'], 0], 0.1], '#4ADE80',
-      ['>', ['coalesce', ['get', 'sentiment'], 0], -0.1], '#FBBF24',
-      ['==', ['get', 'sentiment'], null], '#6b7280',
-      '#FB7185',
-    ];
-
-    const stateNameNormalize = {
-      'W.P. Kuala Lumpur': 'Kuala Lumpur',
-      'W.P. Putrajaya': 'Putrajaya',
-      'W.P. Labuan': 'Labuan',
-      'Pulau Pinang': 'Penang',
+    map.scrollZoom.disable(); map.boxZoom.disable(); map.dragRotate.disable(); map.keyboard.disable();
+    mapRef.current=map;
+    let popup=null; let hoveredId=null;
+    const stateNameNormalize={'W.P. Kuala Lumpur':'Kuala Lumpur','W.P. Putrajaya':'Putrajaya','W.P. Labuan':'Labuan','Pulau Pinang':'Penang'};
+    const onLoad=async()=>{
+      try{
+        const res=await fetch('/data/malaysia-states.geojson');
+        if(!res.ok) throw new Error('GeoJSON load failed '+res.status);
+        const geojson=await res.json();
+        geojson.features.forEach((f,i)=>{
+          const raw=f.properties.state||f.properties.name||'';
+          const state=stateNameNormalize[raw]||raw;
+          f.properties.state=state; f.id=i;
+          const d=dataByState[state]; f.properties.sentiment=d?d.avgSentiment:null; f.properties.articleCount=d?d.articleCount:0;
+        });
+        map.addSource('states',{type:'geojson',data:geojson});
+        map.addLayer({id:'state-fills',type:'fill',source:'states',paint:{
+          'fill-color':['case',['==',['get','sentiment'],null],'#B8B1A4',['>', ['get','sentiment'],0.1],mapColors.Positive,['>', ['get','sentiment'],-0.1],mapColors.Neutral,mapColors.Negative],
+          'fill-opacity':0.72,
+        }});
+        map.addLayer({id:'state-borders',type:'line',source:'states',paint:{'line-color':'#F7F3EB','line-width':1.1,'line-opacity':0.9}});
+        map.addLayer({id:'state-hover',type:'line',source:'states',paint:{'line-color':'#27231F','line-width':['case',['boolean',['feature-state','hovered'],false],2.2,0]}});
+        popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:12,className:'landing-map-popup'});
+        map.on('mousemove','state-fills',(e)=>{
+          if(!e.features?.length)return;
+          const feature=e.features[0];
+          if(hoveredId!==null)map.setFeatureState({source:'states',id:hoveredId},{hovered:false});
+          hoveredId=feature.id;map.setFeatureState({source:'states',id:hoveredId},{hovered:true});
+          const state=feature.properties.state; const d=dataByState[state];
+          const sentiment=d?.avgSentiment??null; const label=sentiment===null?'No data':sentiment>0.1?'Positive':sentiment>-0.1?'Neutral':'Negative';
+          const color=sentiment===null?'#77716A':mapColors[label];
+          popup.setLngLat(e.lngLat).setHTML(`<div style="font:12px Inter,sans-serif;min-width:145px"><b style="font-size:11px;letter-spacing:.12em;text-transform:uppercase">${state}</b><div style="margin-top:7px;color:${color};font-weight:700">${label}</div><div style="margin-top:4px;color:#68635C">${d?d.articleCount:0} articles · ${sentiment===null?'—':sentiment.toFixed(2)}</div></div>`).addTo(map);
+        });
+        map.on('mouseleave','state-fills',()=>{if(hoveredId!==null)map.setFeatureState({source:'states',id:hoveredId},{hovered:false});hoveredId=null;popup?.remove();});
+        map.once('idle',()=>{setMapReady(true);map.resize();});
+      }catch(err){console.error('Landing heatmap failed:',err);setMapError(true);}
     };
-
-    let hoveredId = null;
-    let popup = null;
-
-    map.on('load', async () => {
-      try {
-        const res = await fetch(
-          '/data/malaysia-states.geojson'
-        );
-        if (!res.ok) throw new Error('Failed to load GeoJSON');
-        const geojson = await res.json();
-
-        // Normalize state names and attach sentiment data
-        geojson.features.forEach((f, i) => {
-          const rawName = f.properties.state || f.properties.name || '';
-          const normalizedName = stateNameNormalize[rawName] || rawName;
-          f.properties.state = normalizedName;
-          f.id = i;
-          const d = dataLookup[normalizedName];
-          f.properties.sentiment = d ? d.avgSentiment : null;
-          f.properties.articleCount = d ? d.articleCount : 0;
-        });
-
-        map.addSource('states', { type: 'geojson', data: geojson });
-
-        map.addLayer({
-          id: 'state-fills',
-          type: 'fill',
-          source: 'states',
-          paint: {
-            'fill-color': [
-              'case',
-              ['==', ['get', 'sentiment'], null], '#6b7280',
-              ['>', ['get', 'sentiment'], 0.1], '#4ADE80',
-              ['>', ['get', 'sentiment'], -0.1], '#FBBF24',
-              '#FB7185',
-            ],
-            'fill-opacity': [
-              'case',
-              ['boolean', ['feature-state', 'hovered'], false],
-              0.85,
-              0.55,
-            ],
-          },
-        });
-
-        map.addLayer({
-          id: 'state-borders',
-          type: 'line',
-          source: 'states',
-          paint: {
-            'line-color': '#1A1A1A',
-            'line-width': [
-              'case',
-              ['boolean', ['feature-state', 'hovered'], false],
-              2,
-              0.8,
-            ],
-            'line-opacity': 0.4,
-          },
-        });
-
-        // Hover interactions
-        popup = new maplibregl.Popup({
-          closeButton: false,
-          closeOnClick: false,
-          offset: 10,
-          className: 'landing-map-popup',
-        });
-
-        map.on('mousemove', 'state-fills', (e) => {
-          if (e.features.length > 0) {
-            if (hoveredId !== null) {
-              map.setFeatureState({ source: 'states', id: hoveredId }, { hovered: false });
-            }
-            hoveredId = e.features[0].id;
-            map.setFeatureState({ source: 'states', id: hoveredId }, { hovered: true });
-
-            const props = e.features[0].properties;
-            const stateName = props.state;
-            const lookup = dataRef.current[stateName];
-            const sentiment = lookup ? lookup.avgSentiment : null;
-            const articles = lookup ? lookup.articleCount : 0;
-
-            let label = 'N/A';
-            let labelColor = '#6b7280';
-            if (sentiment !== null && sentiment !== undefined) {
-              if (sentiment > 0.1) { label = 'Positive'; labelColor = '#4ADE80'; }
-              else if (sentiment > -0.1) { label = 'Neutral'; labelColor = '#FBBF24'; }
-              else { label = 'Negative'; labelColor = '#FB7185'; }
-            }
-
-            // Sentiment bar segments
-            const barPos = sentiment !== null ? Math.max(0, Math.min(1, (sentiment + 1) / 2)) * 100 : 50;
-
-            const html = `
-              <div style="font-family:Inter,sans-serif;padding:0;min-width:160px">
-                <div style="font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#1A1A1A;margin-bottom:6px;">${stateName}</div>
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-                  <span style="display:inline-block;width:8px;height:8px;background:${labelColor};"></span>
-                  <span style="font-size:12px;font-weight:600;color:#1A1A1A;">${label}</span>
-                </div>
-                <div style="font-size:11px;color:#6B6A65;margin-bottom:2px;">Sentiment: <strong style="color:#1A1A1A">${sentiment !== null ? sentiment.toFixed(2) : 'N/A'}</strong></div>
-                <div style="font-size:11px;color:#6B6A65;margin-bottom:6px;">Articles: <strong style="color:#1A1A1A">${articles}</strong></div>
-                <div style="height:4px;background:#E5E5E0;width:100%;overflow:hidden;">
-                  <div style="height:100%;width:${barPos}%;background:${labelColor};"></div>
-                </div>
-              </div>
-            `;
-
-            popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
-          }
-        });
-
-        map.on('mouseleave', 'state-fills', () => {
-          if (hoveredId !== null) {
-            map.setFeatureState({ source: 'states', id: hoveredId }, { hovered: false });
-          }
-          hoveredId = null;
-          if (popup) popup.remove();
-        });
-
-      } catch (err) {
-        console.error('LandingHeatmap: failed to load GeoJSON', err);
-      }
-    });
-
-    return () => {
-      if (popup) popup.remove();
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
+    map.on('load',onLoad);
+    map.on('error',(e)=>{console.error('Landing map tile/style error:',e.error||e);if(!map.isStyleLoaded())setMapError(true);});
+    return()=>{popup?.remove();map.remove();mapRef.current=null;};
+  },[dataByState]);
 
   return (
-    <AnimatedSection className="py-16 px-6 border-t border-ink/10 dark:border-paper/10 relative" variants={staggerContainer}>
-        <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">05 / Geography</div>
-      <div className="max-w-5xl mx-auto">
-        <motion.div variants={staggerItem} className="text-center mb-10">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-2">Coverage</p>
-          <div className="flex items-start gap-3 justify-center">
-            <div className="w-[3px] h-12 bg-accent mt-1 flex-shrink-0" />
-            <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper mb-4">Malaysia Sentiment Map</h2>
-          </div>
-          <div className="max-w-xs mx-auto flex flex-col items-center gap-1 mb-4">
-            <div className="w-full h-[2px] bg-ink/20 dark:bg-paper/20" />
-            <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
-          </div>
-          <p className="text-sm text-ink-muted dark:text-ink-faint font-sans">Explore real-time sentiment across all 13 states</p>
+    <AnimatedSection className="coverage-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
+      <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">05 / Geography</div>
+      <div className="relative mx-auto max-w-6xl">
+        <motion.div variants={staggerItem} className="mb-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+          <div><p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">Malaysia, by state</p>
+            <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl font-bold leading-tight text-ink dark:text-paper">The national<br/><span className="italic font-normal text-accent">mood, mapped.</span></h2></div>
+          <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint md:pb-1">Explore how news sentiment differs across all 13 states and federal territories.</p>
         </motion.div>
-
-        <motion.div variants={staggerItem}>
-          <div
-            ref={mapContainer}
-            style={{ height: '400px', width: '100%', border: '1px solid rgba(26,26,26,0.1)' }}
-          />
-        </motion.div>
-
-        <motion.div variants={staggerItem} className="mt-6 flex items-center justify-center gap-6">
-          {[
-            { label: 'Positive', color: '#4ADE80' },
-            { label: 'Neutral', color: '#FBBF24' },
-            { label: 'Negative', color: '#FB7185' },
-          ].map((item) => (
-            <div key={item.label} className="flex items-center gap-2">
-              <span style={{ width: 10, height: 10, backgroundColor: item.color, display: 'inline-block' }} />
-              <span className="text-[10px] uppercase tracking-[0.15em] text-ink-muted dark:text-ink-faint font-sans">{item.label}</span>
-            </div>
-          ))}
-        </motion.div>
+        <div className="grid gap-0 border border-ink/15 dark:border-paper/15 lg:grid-cols-[1fr_300px]">
+          <motion.div variants={staggerItem} className="relative min-h-[340px] bg-[#E8E0D1] dark:bg-[#171512]">
+            <div ref={mapContainer} className="h-[340px] w-full sm:h-[430px]" role="application" aria-label="Interactive Malaysia sentiment map" />
+            {!mapReady&&<div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#F4F0E8]/70 dark:bg-[#171512]/70"><div className="text-center"><div className="mx-auto mb-3 h-7 w-7 animate-spin border-2 border-accent border-t-transparent"/><p className="text-[10px] uppercase tracking-[0.18em] text-ink-muted dark:text-ink-faint">{mapError?'Map unavailable':'Loading Malaysia map'}</p></div></div>}
+            <div className="absolute bottom-3 left-3 bg-paper/90 dark:bg-[#171512]/90 px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-ink-muted dark:text-ink-faint">DOSM state boundaries · CARTO basemap</div>
+          </motion.div>
+          <motion.aside variants={staggerItem} className="flex flex-col border-t border-ink/15 bg-[#FBF8F1] dark:bg-[#171512] dark:border-paper/15 lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4 dark:border-paper/10"><h3 className="font-['Playfair_Display'] text-lg font-bold text-ink dark:text-paper">State signals</h3><span className="text-[9px] font-mono uppercase tracking-[0.15em] text-ink-muted dark:text-ink-faint">Sample view</span></div>
+            <div className="flex flex-wrap gap-1.5 border-b border-ink/10 px-4 py-3 dark:border-paper/10">{['All states','Positive','Neutral','Negative'].map((f)=><button key={f} onClick={()=>setActiveFilter(f)} className={`px-2 py-1 text-[9px] uppercase tracking-[0.1em] border transition-colors ${activeFilter===f?'border-accent text-accent':'border-transparent text-ink-muted dark:text-ink-faint hover:border-ink/20'}`}>{f}</button>)}</div>
+            <div className="divide-y divide-ink/10 dark:divide-paper/10 lg:max-h-[270px] lg:overflow-y-auto">{visibleData.slice(0,8).map((d,i)=>{const sentiment=d.avgSentiment>0.1?'Positive':d.avgSentiment>-0.1?'Neutral':'Negative';return <div key={d.state} className="flex items-center gap-3 px-5 py-3"><span className="w-6 font-mono text-[10px] text-ink-faint">{String(i+1).padStart(2,'0')}</span><span className="h-2 w-2 shrink-0" style={{backgroundColor:mapColors[sentiment]}}/><span className="min-w-0 flex-1 truncate text-sm text-ink dark:text-paper">{d.state}</span><span className="font-mono text-[10px] text-ink-muted dark:text-ink-faint">{d.articleCount}</span></div>})}</div>
+            <div className="mt-auto grid grid-cols-3 border-t border-ink/10 dark:border-paper/10">{[['Positive',mapColors.Positive],['Neutral',mapColors.Neutral],['Negative',mapColors.Negative]].map(([label,color])=><div key={label} className="flex items-center justify-center gap-1.5 px-2 py-3"><i className="h-2 w-2" style={{backgroundColor:color}}/><span className="text-[8px] uppercase tracking-[0.1em] text-ink-muted dark:text-ink-faint">{label}</span></div>)}</div>
+          </motion.aside>
+        </div>
       </div>
-
-      <style>{`
-        .landing-map-popup .maplibregl-popup-content {
-          background: #FAF8F3;
-          border: 1px solid rgba(26,26,26,0.15);
-          border-radius: 0;
-          box-shadow: none;
-          padding: 10px 12px;
-        }
-        .landing-map-popup .maplibregl-popup-tip {
-          border-top-color: #FAF8F3;
-          border-bottom-color: #FAF8F3;
-        }
-      `}</style>
+      <style>{`.landing-map-popup .maplibregl-popup-content{background:#FAF8F3;border:1px solid rgba(26,26,26,.15);border-radius:0;box-shadow:none;padding:10px 12px}.landing-map-popup .maplibregl-popup-tip{border-top-color:#FAF8F3;border-bottom-color:#FAF8F3}`}</style>
     </AnimatedSection>
   );
 };
@@ -993,43 +846,33 @@ const LandingPage = () => {
       </AnimatedSection>
 
       {/* ─── HOW IT WORKS ─── */}
-      <AnimatedSection className="py-20 px-6 border-t border-ink/10 dark:border-paper/10 relative" variants={staggerContainer}>
-        <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">04 / Process</div>
-        <div className="max-w-5xl mx-auto">
-          <motion.div variants={staggerItem} className="text-center mb-16">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-2">How it works</p>
-            <div className="flex items-start gap-3 justify-center">
-              <div className="w-[3px] h-12 bg-accent mt-1 flex-shrink-0" />
-              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper mb-4">From search to insight in seconds</h2>
+      <AnimatedSection className="process-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
+        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">04 / Process</div>
+        <div className="mx-auto max-w-6xl">
+          <motion.div variants={staggerItem} className="mb-12 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">The reading path</p>
+              <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl font-bold leading-[1.05] tracking-tight text-ink dark:text-paper">From headline<br className="hidden sm:block" /> <span className="italic font-normal text-accent">to context.</span></h2>
             </div>
-            <div className="max-w-xs mx-auto flex flex-col items-center gap-1 mb-4">
-              <div className="w-full h-[2px] bg-ink/20 dark:bg-paper/20" />
-              <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
-            </div>
-            <p className="text-ink-muted dark:text-ink-faint max-w-lg mx-auto font-sans text-sm">Three simple steps to understand Malaysian news sentiment at scale.</p>
+            <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint md:pb-1">Follow a story through collection, sentiment analysis, and a clear view of what is changing.</p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 border-y border-ink/15 dark:border-paper/15">
             {[
-              { num: '01', title: 'Search', desc: 'Enter any topic or keyword. Our crawler fetches the latest articles from major Malaysian news outlets.', icon: Search },
-              { num: '02', title: 'Analyze', desc: 'AI models classify sentiment, extract entities, and score relevance in real time.', icon: Zap },
-              { num: '03', title: 'Insights', desc: 'Explore interactive dashboards with sentiment trends, entity networks, and heatmaps.', icon: LineChart },
-            ].map((step, i) => (
-              <motion.div
-                key={step.num}
-                className="relative text-center p-8 border border-ink/10 dark:border-paper/10 -ml-px first:ml-0 group"
-                variants={staggerItem}
-              >
-                <step.icon className="w-6 h-6 text-accent mx-auto mb-4" strokeWidth={1.5} />
-                <span className="block text-[10px] font-bold text-accent uppercase tracking-[0.2em] mb-2 font-sans">{step.num}</span>
-                <h3 className="text-xl font-bold text-ink dark:text-paper mb-3 font-sans">{step.title}</h3>
-                <p className="text-sm text-ink-muted dark:text-ink-faint leading-relaxed font-sans">{step.desc}</p>
-                {i < 2 && (
-                  <div className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 items-center justify-center bg-paper dark:bg-paper-dark border border-ink/10 dark:border-paper/10 z-10">
-                    <ChevronRight className="w-3 h-3 text-accent" />
-                  </div>
-                )}
-              </motion.div>
+              { num: '01', title: 'Search', desc: 'Choose a topic or keyword. The desk gathers recent coverage from Malaysian news sources.', icon: Search, tag: 'COLLECT' },
+              { num: '02', title: 'Analyze', desc: 'Sentiment models classify each article and identify people, organizations, and places.', icon: Zap, tag: 'INTERPRET' },
+              { num: '03', title: 'Insights', desc: 'Compare shifts over time with topic trends, entity links, and state-level coverage.', icon: LineChart, tag: 'UNDERSTAND' },
+            ].map((step,i)=>(
+              <motion.article key={step.num} variants={staggerItem}
+                className={`process-step relative px-6 py-7 sm:px-8 sm:py-9 ${i<2?'border-b md:border-b-0 md:border-r':''} border-ink/15 dark:border-paper/15`}>
+                <div className="mb-9 flex items-center justify-between">
+                  <span className="font-['Playfair_Display'] text-5xl leading-none text-ink/15 dark:text-paper/15">{step.num}</span>
+                  <step.icon className="h-5 w-5 text-accent" strokeWidth={1.5}/>
+                </div>
+                <p className="mb-2 font-mono text-[9px] tracking-[0.22em] text-accent">{step.tag}</p>
+                <h3 className="mb-2 font-['Playfair_Display'] text-2xl font-bold text-ink dark:text-paper">{step.title}</h3>
+                <p className="max-w-sm text-sm leading-relaxed text-ink-muted dark:text-ink-faint">{step.desc}</p>
+              </motion.article>
             ))}
           </div>
         </div>
