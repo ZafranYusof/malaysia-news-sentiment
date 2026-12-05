@@ -375,21 +375,20 @@ const NewsTicker = () => {
   );
 };
 
-// ── Newsroom data anchor ──
+// ── Newsroom editorial image section ──
 const NewsroomDeskAnchor = () => (
-  <AnimatedSection className="newsroom-anchor py-14 px-6 border-t border-ink/10 dark:border-paper/10 relative" variants={staggerContainer}>
-    <div className="max-w-5xl mx-auto grid md:grid-cols-[.8fr_1.2fr] gap-8 items-center">
-      <motion.div variants={staggerItem}>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-accent font-sans mb-2">02 / Newsroom signal</p>
-        <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper mb-3">Every story leaves a trace.</h2>
-        <p className="text-sm text-ink-muted dark:text-ink-faint leading-relaxed max-w-sm">Sources, topics and sentiment meet in one readable editorial view.</p>
-      </motion.div>
-      <motion.div variants={staggerItem} className="newsroom-desk" aria-label="Editorial news signal visual">
-        <div className="newsroom-scanline" />
-        <div className="newsroom-paper-stack"><span>THE DAILY SIGNAL</span><b>Malaysia / 06.24</b><i /></div>
-        <div className="newsroom-route"><span>BERNAMA</span><i /><span>THE STAR</span><i /><span>FMT</span></div>
-        <div className="newsroom-pulse"><b>LIVE COVERAGE</b><span /><span /><span /></div>
-      </motion.div>
+  <AnimatedSection className="relative overflow-hidden border-y border-ink/10 dark:border-paper/10" variants={fadeInUp}>
+    <div className="absolute inset-0" aria-hidden="true">
+      <img src="/images/newsroom-signal-wall.jpg" alt="" className="h-full w-full object-cover object-center" loading="lazy" />
+      <div className="absolute inset-0 bg-[#090908]/55" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#090908]/85 via-[#090908]/45 to-[#090908]/20" />
+    </div>
+    <div className="relative mx-auto flex min-h-[360px] max-w-6xl items-end px-6 py-14 sm:min-h-[440px] sm:py-20">
+      <div className="max-w-2xl border-l-[3px] border-[#D4A574] pl-6 sm:pl-9">
+        <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.24em] text-[#D4A574]">02 / Newsroom signal</p>
+        <h2 className="mb-4 font-['Playfair_Display'] text-3xl font-bold leading-tight text-[#F4F0E8] sm:text-5xl">Every story leaves a trace.</h2>
+        <p className="max-w-xl font-sans text-sm leading-relaxed text-[#E2DED5] sm:text-base">Sources, topics and sentiment meet in one readable editorial view.</p>
+      </div>
     </div>
   </AnimatedSection>
 );
