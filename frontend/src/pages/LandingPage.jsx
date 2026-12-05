@@ -820,7 +820,7 @@ const LandingPage = () => {
         {/* Cinematic newsroom-desk video background */}
         <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
           <video
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-55 dark:opacity-70"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-80 dark:opacity-90"
             autoPlay
             muted
             loop
@@ -830,9 +830,9 @@ const LandingPage = () => {
           >
             <source src="/videos/newsroom-desk.mp4" type="video/mp4" />
           </video>
-          <div className="absolute inset-0 bg-paper/60 dark:bg-[#080807]/60" />
-          <div className="absolute inset-0 bg-gradient-to-r from-paper/90 via-paper/65 to-paper/35 dark:from-[#080807]/90 dark:via-[#080807]/60 dark:to-[#080807]/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-paper/90 via-transparent to-paper/25 dark:from-[#080807]/90 dark:via-transparent dark:to-[#080807]/25" />
+          <div className="absolute inset-0 bg-paper/30 dark:bg-[#080807]/35" />
+          <div className="absolute inset-0 bg-gradient-to-r from-paper/70 via-paper/40 to-paper/15 dark:from-[#080807]/75 dark:via-[#080807]/45 dark:to-[#080807]/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-paper/60 via-transparent to-transparent dark:from-[#080807]/70 dark:via-transparent dark:to-transparent" />
         </div>
         <motion.div className="relative text-center w-full" initial="hidden" animate="visible" variants={staggerContainer}>
           {/* Masthead bar */}
