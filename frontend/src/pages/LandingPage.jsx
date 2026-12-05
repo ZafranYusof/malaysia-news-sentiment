@@ -817,11 +817,22 @@ const LandingPage = () => {
 
       {/* ─── HERO ─── */}
       <motion.header ref={heroRef} className="relative pt-32 pb-20 px-6 min-h-[90vh] flex items-center noise-bg overflow-hidden" style={{ y: heroY, opacity: heroOpacity }}>
-        {/* Editorial background image with overlay */}
-        <div className="absolute inset-0 -z-10" aria-hidden="true">
-          <img src="/images/hero-editorial-bg.jpg" alt="" className="w-full h-full object-cover object-right opacity-40 dark:opacity-55" loading="eager" />
-          <div className="absolute inset-0 bg-gradient-to-r from-paper via-paper/85 to-transparent dark:from-[#0a0a0a] dark:via-[#0a0a0a]/80 dark:to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent to-transparent dark:from-[#0a0a0a] dark:via-transparent dark:to-transparent" />
+        {/* Cinematic newsroom-desk video background */}
+        <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+          <video
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-35 dark:opacity-45"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/images/hero-editorial-bg.jpg"
+          >
+            <source src="/videos/newsroom-desk.mp4" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-paper/60 dark:bg-[#080807]/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-paper/90 via-paper/65 to-paper/35 dark:from-[#080807]/90 dark:via-[#080807]/60 dark:to-[#080807]/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-paper/90 via-transparent to-paper/25 dark:from-[#080807]/90 dark:via-transparent dark:to-[#080807]/25" />
         </div>
         <motion.div className="relative text-center w-full" initial="hidden" animate="visible" variants={staggerContainer}>
           {/* Masthead bar */}
