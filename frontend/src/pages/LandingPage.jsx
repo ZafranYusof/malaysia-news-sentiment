@@ -77,8 +77,12 @@ const AnimatedCounter = ({ target, suffix = '', prefix = '' }) => {
 const AnimatedSection = ({ children, className, id, variants = fadeInUp }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
+  const reduceMotion = useReducedMotion();
   return (
-    <motion.section ref={ref} id={id} className={className} initial="hidden" animate={isInView ? 'visible' : 'hidden'} variants={variants}>
+    <motion.section ref={ref} id={id} className={className}
+      initial={reduceMotion ? false : 'hidden'}
+      animate={reduceMotion || isInView ? 'visible' : 'hidden'}
+      variants={reduceMotion ? undefined : variants}>
       {children}
     </motion.section>
   );
@@ -157,7 +161,7 @@ const Navbar = ({ isDark, toggleTheme, navigate }) => {
             </Link>
             <motion.button
               onClick={() => navigate('/register')}
-              className="hidden sm:inline-flex px-4 py-2 text-sm font-semibold text-paper bg-ink dark:bg-paper dark:text-ink hover:bg-accent dark:hover:bg-accent dark:hover:text-paper transition-colors"
+              className="editorial-interactive hidden sm:inline-flex px-4 py-2 text-sm font-semibold text-paper bg-ink dark:bg-paper dark:text-ink hover:bg-accent dark:hover:bg-accent dark:hover:text-paper transition-colors"
               whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             >
               Subscribe
@@ -547,8 +551,8 @@ const LandingPage = () => {
 
   // Parallax
   const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0.6]);
+  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, prefersReducedMotion ? 0 : -80]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, prefersReducedMotion ? 1 : 0.6]);
   const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   // Real stats from API
@@ -670,6 +674,19 @@ const LandingPage = () => {
           letter-spacing: 0.25em;
           text-transform: uppercase;
         }
+        @keyframes editorial-enter { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+        .editorial-hero-enter { animation:editorial-enter .72s cubic-bezier(.16,1,.3,1) both; }
+        .editorial-hero-enter-1 { animation-delay:.08s; }
+        .editorial-hero-enter-2 { animation-delay:.18s; }
+        .editorial-hero-enter-3 { animation-delay:.28s; }
+        .editorial-interactive { transition:color .22s ease, background-color .22s ease, border-color .22s ease, transform .22s cubic-bezier(.16,1,.3,1); }
+        .editorial-interactive:active { transform:translateY(1px); }
+        .ticker-track { will-change:transform; }
+        @media (prefers-reduced-motion: reduce) {
+          html:focus-within { scroll-behavior:auto !important; }
+          *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+          .ticker-track { animation:none !important; will-change:auto; }
+        }
         /* Dark mode polish */
         .dark .dark\:bg-paper-dark {
           background-color: #0a0e1a !important;
@@ -715,14 +732,14 @@ const LandingPage = () => {
         </div>
         <motion.div className="relative text-center w-full" initial="hidden" animate="visible" variants={staggerContainer}>
           {/* Masthead bar */}
-          <motion.div variants={staggerItem} className="flex items-center justify-center gap-4 mb-8">
+          <motion.div variants={staggerItem} className="editorial-hero-enter editorial-hero-enter-1 flex items-center justify-center gap-4 mb-8">
             <span className="flex-1 max-w-[80px] h-px bg-ink/20 dark:bg-paper/20"/>
             <span className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans">Vol. I · No. 01 · Kuala Lumpur</span>
             <span className="flex-1 max-w-[80px] h-px bg-ink/20 dark:bg-paper/20"/>
           </motion.div>
 
           {/* Title */}
-          <motion.h1 variants={staggerItem} className="font-['Playfair_Display'] text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-ink dark:text-paper leading-[0.95] mb-8 tracking-tighter">
+          <motion.h1 variants={staggerItem} className="editorial-hero-enter editorial-hero-enter-2 font-['Playfair_Display'] text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-ink dark:text-paper leading-[0.95] mb-8 tracking-tighter">
             <span className="block">Malaysia's News</span>
             <span className="block mt-2">
               <span className="italic font-light">Sentiment,</span>{' '}
@@ -738,7 +755,7 @@ const LandingPage = () => {
           </motion.h1>
 
           {/* Accent gradient rule */}
-          <motion.div variants={staggerItem} className="max-w-sm mx-auto mb-10 flex flex-col items-center gap-2">
+          <motion.div variants={staggerItem} className="editorial-hero-enter editorial-hero-enter-3 max-w-sm mx-auto mb-10 flex flex-col items-center gap-2">
             <div className="w-4/5 h-[3px] bg-gradient-to-r from-transparent via-accent to-transparent" />
             <div className="w-2/3 h-px bg-ink/20 dark:bg-paper/20" />
             <div className="w-1.5 h-1.5 rotate-45 bg-accent" />
@@ -1010,7 +1027,7 @@ const LandingPage = () => {
 
             <motion.button
               onClick={() => navigate('/register')}
-              className="px-8 py-3.5 text-sm font-semibold tracking-wider uppercase text-paper bg-ink dark:bg-paper dark:text-ink hover:bg-accent dark:hover:bg-accent dark:hover:text-paper transition-colors"
+              className="editorial-interactive px-8 py-3.5 text-sm font-semibold tracking-wider uppercase text-paper bg-ink dark:bg-paper dark:text-ink hover:bg-accent dark:hover:bg-accent dark:hover:text-paper transition-colors"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
             >
