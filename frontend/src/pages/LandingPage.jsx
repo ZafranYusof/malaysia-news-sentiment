@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion, useInView, useScroll, useTransform, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { siReact, siNodedotjs, siMongodb, siFastapi, siSocketdotio, siTailwindcss, siPython } from 'simple-icons';
 import {
   BarChart3, Network, TrendingUp, ShieldCheck, Brain, FileDown,
   Search, Zap, LineChart, Sun, Moon, ArrowRight, Play, Newspaper,
@@ -508,8 +509,10 @@ const LandingHeatmap = () => {
 // ── Technology Stack Bar ──
 const TechStackBar = () => {
   const tech = [
-    {name:'React',mark:'R'}, {name:'Node.js',mark:'N'}, {name:'MongoDB',mark:'M'}, {name:'FastAPI',mark:'F'},
-    {name:'Malaya NLP',mark:'MY'}, {name:'Socket.IO',mark:'S'}, {name:'Tailwind CSS',mark:'T'}, {name:'Python',mark:'Py'},
+    {name:'React',icon:siReact,color:'#61DAFB'}, {name:'Node.js',icon:siNodedotjs,color:'#5FA04E'},
+    {name:'MongoDB',icon:siMongodb,color:'#47A248'}, {name:'FastAPI',icon:siFastapi,color:'#009688'},
+    {name:'Malaya NLP',wordmark:'MY',color:'#A94B3C'}, {name:'Socket.IO',icon:siSocketdotio,color:'#010101'},
+    {name:'Tailwind CSS',icon:siTailwindcss,color:'#06B6D4'}, {name:'Python',icon:siPython,color:'#3776AB'},
   ];
   return (
     <AnimatedSection className="stack-editorial-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-14 px-6" variants={staggerContainer}>
@@ -521,8 +524,10 @@ const TechStackBar = () => {
           <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint">A focused stack connecting collection, language analysis, and live editorial views.</p>
         </motion.div>
         <motion.div variants={staggerItem} className="grid grid-cols-2 border-l border-t border-ink/15 dark:border-paper/15 sm:grid-cols-4">
-          {tech.map((t,i)=>(<div key={t.name} className="group flex min-h-[86px] items-center gap-3 border-b border-r border-ink/15 bg-[#FBF8F1]/90 px-4 py-4 transition-colors hover:bg-[#F0E8DA] dark:border-paper/15 dark:bg-[#171512]/90 dark:hover:bg-[#211D18] sm:px-5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent/35 font-mono text-[10px] font-bold text-accent">{t.mark}</span>
+          {tech.map((t)=>(<div key={t.name} className="group flex min-h-[86px] items-center gap-3 border-b border-r border-ink/15 bg-[#FBF8F1]/90 px-4 py-4 transition-colors hover:bg-[#F0E8DA] dark:border-paper/15 dark:bg-[#171512]/90 dark:hover:bg-[#211D18] sm:px-5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center text-[#34312D] dark:text-[#F4F0E8]" aria-hidden="true">
+              {t.icon ? <svg viewBox="0 0 24 24" className="h-7 w-7 transition-transform duration-200 group-hover:scale-110" fill={t.color}><path d={t.icon.path}/></svg> : <span className="font-mono text-[11px] font-bold tracking-tight" style={{color:t.color}}>{t.wordmark}</span>}
+            </span>
             <span className="text-xs sm:text-sm font-medium tracking-wide text-ink dark:text-paper">{t.name}</span>
           </div>))}
         </motion.div>
