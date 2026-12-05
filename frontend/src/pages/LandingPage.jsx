@@ -507,28 +507,24 @@ const LandingHeatmap = () => {
 
 // ── Technology Stack Bar ──
 const TechStackBar = () => {
-  const tech = ['React', 'Node.js', 'MongoDB', 'FastAPI', 'Malaya NLP', 'Socket.IO', 'Tailwind CSS', 'Python'];
-
+  const tech = [
+    {name:'React',mark:'R'}, {name:'Node.js',mark:'N'}, {name:'MongoDB',mark:'M'}, {name:'FastAPI',mark:'F'},
+    {name:'Malaya NLP',mark:'MY'}, {name:'Socket.IO',mark:'S'}, {name:'Tailwind CSS',mark:'T'}, {name:'Python',mark:'Py'},
+  ];
   return (
-    <AnimatedSection className="py-12 px-6 border-t border-ink/10 dark:border-paper/10" variants={staggerContainer}>
-      <div className="max-w-5xl mx-auto">
-        <motion.div variants={staggerItem} className="text-center mb-8">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-2">Technology</p>
-          <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-bold text-ink dark:text-paper mb-3">Built With</h2>
-          <p className="text-sm text-ink-muted dark:text-ink-faint font-sans">Powered by modern open-source technologies</p>
+    <AnimatedSection className="stack-editorial-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-14 px-6" variants={staggerContainer}>
+      <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">05 / The toolkit</div>
+      <div className="mx-auto max-w-6xl">
+        <motion.div variants={staggerItem} className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div><p className="mb-2 text-[10px] font-sans uppercase tracking-[0.22em] text-accent">The newsroom engine</p>
+            <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper">Built to read at scale.</h2></div>
+          <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint">A focused stack connecting collection, language analysis, and live editorial views.</p>
         </motion.div>
-        <motion.div variants={staggerItem} className="border border-ink/10 dark:border-paper/10 p-6">
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {tech.map((t, i) => (
-              <motion.span
-                key={t}
-                className="px-4 py-2 text-xs font-medium uppercase tracking-[0.15em] text-ink dark:text-paper border border-ink/15 dark:border-paper/15 font-mono hover:border-accent hover:text-accent transition-colors cursor-default"
-                variants={staggerItem}
-              >
-                {t}
-              </motion.span>
-            ))}
-          </div>
+        <motion.div variants={staggerItem} className="grid grid-cols-2 border-l border-t border-ink/15 dark:border-paper/15 sm:grid-cols-4">
+          {tech.map((t,i)=>(<div key={t.name} className="group flex min-h-[86px] items-center gap-3 border-b border-r border-ink/15 bg-[#FBF8F1]/90 px-4 py-4 transition-colors hover:bg-[#F0E8DA] dark:border-paper/15 dark:bg-[#171512]/90 dark:hover:bg-[#211D18] sm:px-5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent/35 font-mono text-[10px] font-bold text-accent">{t.mark}</span>
+            <span className="text-xs sm:text-sm font-medium tracking-wide text-ink dark:text-paper">{t.name}</span>
+          </div>))}
         </motion.div>
       </div>
     </AnimatedSection>
@@ -650,6 +646,10 @@ const LandingPage = () => {
           background-image: linear-gradient(rgba(17,16,14,0.78), rgba(17,16,14,0.78)), url('/images/features-paper-texture.jpg');
           opacity: 0.32;
         }
+        .stack-editorial-section, .audience-section, .faq-editorial-section { isolation:isolate; background-color:#F1EADC; }
+        .stack-editorial-section::before, .audience-section::before, .faq-editorial-section::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background-image:linear-gradient(rgba(249,246,239,.5),rgba(249,246,239,.5)),url('/images/features-paper-texture.jpg'); background-size:cover,420px 420px; background-position:center; opacity:.42; }
+        .dark .stack-editorial-section, .dark .audience-section, .dark .faq-editorial-section { background-color:#11100E; }
+        .dark .stack-editorial-section::before, .dark .audience-section::before, .dark .faq-editorial-section::before { background-image:linear-gradient(rgba(17,16,14,.82),rgba(17,16,14,.82)),url('/images/features-paper-texture.jpg'); opacity:.28; }
         .scroll-progress {
           position: fixed;
           top: 0;
@@ -885,64 +885,53 @@ const LandingPage = () => {
       <TechStackBar />
 
       {/* ─── USE CASES ─── */}
-      <AnimatedSection className="py-16 px-6 border-t border-ink/10 dark:border-paper/10 relative" variants={staggerContainer}>
-        <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">05 / Use Cases</div>
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <motion.p variants={staggerItem} className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-2">Use Cases</motion.p>
-            <motion.h2 variants={staggerItem} className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper">Who is this for?</motion.h2>
-            <motion.div variants={staggerItem} className="max-w-xs mx-auto flex flex-col items-center gap-1 mt-4 mb-2">
-              <div className="w-full h-[2px] bg-ink/20 dark:bg-paper/20" />
-              <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
-            </motion.div>
-            <motion.p variants={staggerItem} className="text-ink-muted dark:text-ink-faint mt-3 max-w-lg mx-auto font-sans text-sm">Built for anyone who needs to understand Malaysian media narratives at scale.</motion.p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-0 border-t border-l border-ink/10 dark:border-paper/10">
+      <AnimatedSection className="audience-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
+        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">06 / The readers</div>
+        <div className="mx-auto max-w-6xl">
+          <motion.div variants={staggerItem} className="mb-11 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+            <div><p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">Who uses the signal</p>
+              <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl font-bold leading-[1.05] text-ink dark:text-paper">Different desks.<br/><span className="italic font-normal text-accent">One shared picture.</span></h2></div>
+            <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint md:pb-1">From campus research to newsroom decisions, make Malaysian media narratives easier to follow.</p>
+          </motion.div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { icon: GraduationCap, title: 'Researchers', desc: 'Track media sentiment trends for academic papers and thesis research on Malaysian politics, economy, and social issues.' },
-              { icon: Newspaper, title: 'Journalists', desc: 'Monitor how different outlets cover the same story. Identify bias patterns and verify source credibility.' },
-              { icon: BarChart3, title: 'Analysts', desc: 'Real-time sentiment tracking for market analysis, brand monitoring, and public opinion research.' },
-              { icon: Building2, title: 'Policy Makers', desc: 'Understand public sentiment on policies, track media coverage of government initiatives.' },
-              { icon: Target, title: 'PR & Communications', desc: 'Monitor brand mentions, track crisis sentiment, measure campaign effectiveness across Malaysian media.' },
-              { icon: BookOpen, title: 'Students', desc: 'Learn NLP concepts through real Malaysian news data. Perfect for FYP and coursework projects.' },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                className="p-7 border-r border-b border-ink/10 dark:border-paper/10 cursor-pointer hover:bg-ink/[0.02] dark:hover:bg-paper/[0.02] transition-colors"
-                variants={staggerItem}
-              >
-                <item.icon className="w-7 h-7 text-accent mb-4" strokeWidth={1.5} />
-                <h3 className="text-base font-bold text-ink dark:text-paper font-sans mb-2">{item.title}</h3>
-                <p className="text-sm text-ink-muted dark:text-ink-faint leading-relaxed font-sans">{item.desc}</p>
-              </motion.div>
+              { icon: GraduationCap, title: 'Researchers', kicker:'01 / Evidence', desc: 'Follow sentiment shifts and source coverage for academic studies on Malaysian politics, the economy, and society.' },
+              { icon: Newspaper, title: 'Journalists', kicker:'02 / Coverage', desc: 'Compare how outlets report the same story and surface differences in framing and source reliability.' },
+              { icon: BarChart3, title: 'Analysts', kicker:'03 / Signals', desc: 'Track public narratives around markets, brands, and events across Malaysian media.' },
+              { icon: Building2, title: 'Policy makers', kicker:'04 / Public view', desc: 'See how policy announcements are covered and how public-facing narratives shift over time.' },
+              { icon: Target, title: 'PR & communications', kicker:'05 / Reputation', desc: 'Monitor brand coverage, follow emerging issues, and review campaign narratives across news sources.' },
+              { icon: BookOpen, title: 'Students', kicker:'06 / Learning', desc: 'Explore real Malaysian news data while learning sentiment analysis, NLP, and media research.' },
+            ].map((item,i)=>(
+              <motion.article key={item.title} variants={staggerItem} className="group relative min-h-[205px] border border-ink/10 bg-[#FBF8F1]/92 p-6 transition-colors hover:border-accent/50 dark:border-paper/15 dark:bg-[#171512]/90 dark:hover:border-accent/45">
+                <div className="mb-7 flex items-center justify-between"><span className="font-mono text-[9px] uppercase tracking-[0.18em] text-accent">{item.kicker}</span><item.icon className="h-5 w-5 text-ink-muted transition-colors group-hover:text-accent dark:text-ink-faint" strokeWidth={1.5}/></div>
+                <h3 className="mb-2 font-['Playfair_Display'] text-xl font-bold text-ink dark:text-paper">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted dark:text-ink-faint">{item.desc}</p>
+                <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              </motion.article>
             ))}
           </div>
         </div>
       </AnimatedSection>
 
       {/* ─── FAQ ─── */}
-      <AnimatedSection className="py-12 px-6 relative" variants={staggerContainer}>
-        <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">06 / FAQ</div>
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-8">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-2">FAQ</p>
-            <h2 className="font-['Playfair_Display'] text-3xl font-bold text-ink dark:text-paper">Common questions</h2>
-            <div className="max-w-xs mx-auto flex flex-col items-center gap-1 mt-4">
-              <div className="w-full h-[2px] bg-ink/20 dark:bg-paper/20" />
-              <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
-            </div>
-          </div>
-          <div className="space-y-0 divide-y divide-ink/10 dark:divide-paper/10 border-t border-b border-ink/10 dark:border-paper/10">
+      <AnimatedSection className="faq-editorial-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
+        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">07 / The briefing</div>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.72fr_1.28fr]">
+          <motion.div variants={staggerItem} className="lg:sticky lg:top-28 lg:self-start">
+            <p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">A quick briefing</p>
+            <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl font-bold leading-[1.05] text-ink dark:text-paper">Questions,<br/><span className="italic font-normal text-accent">answered.</span></h2>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-muted dark:text-ink-faint">A few useful details about sources, model coverage, and using the dashboard.</p>
+            <Link to="/contact" className="mt-7 inline-flex items-center gap-2 border-b border-accent pb-1 text-xs font-semibold uppercase tracking-[0.15em] text-ink transition-colors hover:text-accent dark:text-paper">Ask another question <ArrowRight className="h-3.5 w-3.5"/></Link>
+          </motion.div>
+          <motion.div variants={staggerItem} className="divide-y divide-ink/15 border-y border-ink/15 dark:divide-paper/15 dark:border-paper/15">
             {[
-              { q: 'What news sources are supported?', a: 'We analyze 50+ Malaysian news sources including The Star, NST, Malaysiakini, Bernama, Free Malaysia Today, and more.' },
-              { q: 'How accurate is the sentiment analysis?', a: 'Our NLP models achieve 85%+ accuracy on Malaysian news text, trained specifically on local language patterns and context.' },
-              { q: 'Is it free to use?', a: 'Yes! The basic features are completely free. This is a university research project (FYP) at UMPSA.' },
-              { q: 'Can I export the results?', a: 'Yes, you can export analysis results as PowerPoint presentations, perfect for reports and presentations.' },
-              { q: 'Does it support Bahasa Malaysia?', a: 'Currently optimized for English-language Malaysian news. BM support is on the roadmap.' },
-            ].map((faq, i) => (
-              <FAQItem key={i} question={faq.q} answer={faq.a} index={i} />
-            ))}
-          </div>
+              { q: 'Which Malaysian news sources are covered?', a: 'The dashboard brings together Malaysian outlets including The Star, NST, Malaysiakini, Bernama, Free Malaysia Today, and other available feeds. Coverage can change as sources update their feeds.' },
+              { q: 'How accurate is the sentiment analysis?', a: 'The system uses NLP models tuned for Malaysian news text. Sentiment is an analytical signal, not a guarantee; review the original article and context before drawing conclusions.' },
+              { q: 'Can I use the dashboard for free?', a: 'Yes. Core dashboard features are available as part of this UMPSA university research project.' },
+              { q: 'Can I export my results?', a: 'Yes. Export selected analysis as PowerPoint slides or CSV for reports and further review.' },
+              { q: 'Does it analyze Bahasa Malaysia?', a: 'Current sentiment analysis is optimized primarily for English-language Malaysian news. Bahasa Malaysia coverage is limited and may not be classified as reliably.' },
+            ].map((faq,i)=><FAQItem key={faq.q} question={faq.q} answer={faq.a} index={i}/>)}
+          </motion.div>
         </div>
       </AnimatedSection>
 
