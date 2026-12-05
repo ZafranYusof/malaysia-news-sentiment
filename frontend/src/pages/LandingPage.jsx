@@ -908,44 +908,63 @@ const LandingPage = () => {
       <NewsroomDeskAnchor />
 
       {/* ─── FEATURES ─── */}
-      <AnimatedSection className="py-16 px-6 relative" id="features" variants={staggerContainer}>
+      <AnimatedSection className="py-20 px-6 relative" id="features" variants={staggerContainer}>
         <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">03 / Features</div>
         <div className="max-w-6xl mx-auto">
-          <motion.div variants={staggerItem} className="text-center mb-14">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-2">Features</p>
-            <div className="flex items-start gap-3">
-              <div className="w-[3px] h-12 bg-accent mt-1 flex-shrink-0" />
-              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold text-ink dark:text-paper mb-4">Everything you need to understand Malaysian news</h2>
+          <motion.div variants={staggerItem} className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-end mb-10">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.24em] text-accent font-sans mb-3">The editorial toolkit</p>
+              <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.04] text-ink dark:text-paper">
+                Read the signal.<br /><span className="italic font-normal text-accent">Not just the headline.</span>
+              </h2>
             </div>
-            <div className="max-w-xs mx-auto flex flex-col items-center gap-1 mb-4">
-              <div className="w-full h-[2px] bg-ink/20 dark:bg-paper/20" />
-              <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
-            </div>
-            <p className="text-ink-muted dark:text-ink-faint max-w-2xl mx-auto font-sans text-sm">Powerful AI tools designed for researchers, analysts, and anyone tracking Malaysian media sentiment.</p>
+            <p className="max-w-lg md:justify-self-end text-sm sm:text-base leading-relaxed text-ink-muted dark:text-ink-faint font-sans md:pb-1">
+              Six connected tools to follow sentiment, map relationships, and understand how Malaysian news is moving.
+            </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 border-t border-l border-ink/10 dark:border-paper/10 [&>*:first-child]:lg:col-span-2 [&>*:first-child]:lg:row-span-1">
-            {features.map((f, i) => (
-              <motion.div
-                key={i}
-                className="relative p-7 border-r border-b border-ink/10 dark:border-paper/10 group hover:bg-ink/[0.02] dark:hover:bg-paper/[0.02] transition-all duration-300 border-l-[3px] border-l-transparent hover:border-l-accent"
-                variants={staggerItem}
-              >
-                <span className="block font-['Playfair_Display'] text-5xl font-bold text-ink/[0.06] dark:text-paper/[0.06] leading-none mb-2 select-none">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <f.icon className="w-6 h-6 text-accent mb-3 -mt-2" strokeWidth={1.5} />
-                <p className="text-[10px] uppercase tracking-[0.2em] text-accent font-sans mb-2">{f.title}</p>
-                <h3 className="text-base font-bold text-ink dark:text-paper font-sans mb-2">{f.title}</h3>
-                <p className="text-sm text-ink-muted dark:text-ink-faint leading-relaxed font-sans">{f.desc}</p>
-                <div className="mt-3 overflow-hidden">
-                  <div className="h-px w-0 group-hover:w-full bg-accent/40 transition-all duration-700 ease-out" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {features.slice(0, 1).map((f) => (
+              <motion.article key={f.title} variants={staggerItem}
+                className="relative overflow-hidden bg-[#171512] text-[#F4F0E8] border border-[#D4A574]/35 p-7 sm:p-9 lg:col-span-7 min-h-[300px] flex flex-col justify-between">
+                <div className="absolute -right-12 -top-14 w-64 h-64 rounded-full border border-[#D4A574]/10 pointer-events-none" />
+                <div className="absolute -right-1 -top-3 w-48 h-48 rounded-full border border-[#D4A574]/10 pointer-events-none" />
+                <div className="relative z-10 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A574] mb-5">01 / Core analysis</p>
+                    <h3 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold mb-3">{f.title}</h3>
+                    <p className="max-w-md text-sm leading-relaxed text-[#D8D2C8]">{f.desc}</p>
+                  </div>
+                  <f.icon className="w-7 h-7 text-[#D4A574] shrink-0" strokeWidth={1.4} />
                 </div>
-                <span className="block mt-2 text-xs font-medium text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-sans">
-                  Explore →
-                </span>
-              </motion.div>
+                <div className="relative z-10 mt-10 grid grid-cols-3 border-t border-[#F4F0E8]/20 pt-4">
+                  {[
+                    { label: 'Positive', color: '#C67A62', mark: '+' },
+                    { label: 'Neutral', color: '#D4A574', mark: '=' },
+                    { label: 'Negative', color: '#82928B', mark: '−' },
+                  ].map((signal) => (
+                    <div key={signal.label} className="flex items-center gap-2 sm:gap-3">
+                      <span className="flex h-7 w-7 items-center justify-center border text-xs font-mono" style={{ color: signal.color, borderColor: `${signal.color}66` }}>{signal.mark}</span>
+                      <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-[#E5DED3]">{signal.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.article>
             ))}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:col-span-5">
+              {features.slice(1).map((f, i) => (
+                <motion.article key={f.title} variants={staggerItem}
+                  className={`group relative min-h-[155px] p-5 sm:p-6 border border-ink/10 dark:border-paper/15 bg-paper/60 dark:bg-paper/5 hover:border-accent/60 transition-colors ${i === 4 ? 'sm:col-span-2' : ''}`}>
+                  <div className="flex items-start justify-between gap-4 mb-5">
+                    <span className="font-['Playfair_Display'] text-3xl leading-none text-ink/20 dark:text-paper/20">{String(i + 2).padStart(2, '0')}</span>
+                    <f.icon className="w-5 h-5 text-accent group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="font-['Playfair_Display'] text-xl font-bold text-ink dark:text-paper mb-2">{f.title}</h3>
+                  <p className="text-xs sm:text-sm leading-relaxed text-ink-muted dark:text-ink-faint">{f.desc}</p>
+                </motion.article>
+              ))}
+            </div>
           </div>
         </div>
       </AnimatedSection>
