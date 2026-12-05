@@ -820,7 +820,7 @@ const LandingPage = () => {
         {/* Cinematic newsroom-desk video background */}
         <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
           <video
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-35 dark:opacity-45"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-55 dark:opacity-70"
             autoPlay
             muted
             loop
