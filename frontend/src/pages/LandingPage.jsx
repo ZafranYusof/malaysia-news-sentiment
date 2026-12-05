@@ -775,6 +775,28 @@ const LandingPage = () => {
             rgba(255,255,255,0.015) 10px, rgba(255,255,255,0.015) 11px
           );
         }
+        .features-editorial-bg {
+          isolation: isolate;
+          background-color: #f1eadc;
+        }
+        .features-editorial-bg::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          pointer-events: none;
+          background-image: linear-gradient(rgba(249,246,239,0.56), rgba(249,246,239,0.56)), url('/images/features-paper-texture.jpg');
+          background-size: cover, 420px 420px;
+          background-position: center, center;
+          opacity: 0.62;
+        }
+        .dark .features-editorial-bg {
+          background-color: #11100e;
+        }
+        .dark .features-editorial-bg::before {
+          background-image: linear-gradient(rgba(17,16,14,0.78), rgba(17,16,14,0.78)), url('/images/features-paper-texture.jpg');
+          opacity: 0.32;
+        }
         .scroll-progress {
           position: fixed;
           top: 0;
@@ -908,7 +930,8 @@ const LandingPage = () => {
       <NewsroomDeskAnchor />
 
       {/* ─── FEATURES ─── */}
-      <AnimatedSection className="py-20 px-6 relative" id="features" variants={staggerContainer}>
+      <AnimatedSection className="features-editorial-bg py-20 px-6 relative" id="features" variants={staggerContainer}>
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">03 / Features</div>
         <div className="max-w-6xl mx-auto">
           <motion.div variants={staggerItem} className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-end mb-10">
@@ -955,7 +978,7 @@ const LandingPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:col-span-5">
               {features.slice(1).map((f, i) => (
                 <motion.article key={f.title} variants={staggerItem}
-                  className={`group relative min-h-[155px] p-5 sm:p-6 border border-ink/10 dark:border-paper/15 bg-paper/60 dark:bg-paper/5 hover:border-accent/60 transition-colors ${i === 4 ? 'sm:col-span-2' : ''}`}>
+                  className={`group relative min-h-[155px] p-5 sm:p-6 border border-ink/10 dark:border-paper/15 bg-[#FBF8F1]/95 dark:bg-[#171512]/95 hover:border-accent/60 transition-colors ${i === 4 ? 'sm:col-span-2' : ''}`}>
                   <div className="flex items-start justify-between gap-4 mb-5">
                     <span className="font-['Playfair_Display'] text-3xl leading-none text-ink/20 dark:text-paper/20">{String(i + 2).padStart(2, '0')}</span>
                     <f.icon className="w-5 h-5 text-accent group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
