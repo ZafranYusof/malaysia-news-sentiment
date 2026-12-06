@@ -12,7 +12,7 @@ const CatIcon = ({ name, className = 'w-5 h-5' }) => { const C = ICON_MAP[name];
 const MethodBadge = ({ method }) => {
   const colors = {
     GET: 'bg-green-100 dark:bg-green-500/10 text-green-700 dark:text-green-400 border-green-200 dark:border-green-500/20',
-    POST: 'bg-blue-100 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/20',
+    POST: 'bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/10 text-ink dark:text-paper dark:text-blue-400 border-blue-200 dark:border-accent/20',
     PUT: 'bg-orange-100 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-500/20',
     PATCH: 'bg-purple-100 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-500/20',
     DELETE: 'bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/20',
@@ -1443,8 +1443,8 @@ const RealtimePage = () => (
           <li>• <code className="text-accent">error</code> — Stream error notification</li>
         </ul>
       </div>
-      <div className="bg-blue-50 dark:bg-blue-500/5 border border-blue-200 dark:border-blue-500/20 rounded-sm p-4">
-        <p className="text-xs text-blue-700 dark:text-blue-400">
+      <div className="bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/5 border border-blue-200 dark:border-accent/20 rounded-sm p-4">
+        <p className="text-xs text-ink dark:text-paper dark:text-blue-400">
           <strong>Note:</strong> SSE connections auto-reconnect on disconnect. No authentication required for the public stream. Average latency from article ingestion to stream delivery is ~2 seconds.
         </p>
       </div>

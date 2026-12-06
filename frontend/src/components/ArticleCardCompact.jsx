@@ -91,7 +91,7 @@ const ActionSheet = ({ isOpen, onClose, onBookmark, onOpenExternal, onShare, onC
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[999] bg-black/40 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[999] bg-black/40 -[2px]"
             onClick={onClose}
           />
           <motion.div
@@ -627,7 +627,7 @@ const ArticleCardCompact = ({ article, onClick, onBookmark, isBookmarked }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[1001] px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold shadow-lg"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[1001] px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold shadow-sm"
           >
             Link copied to clipboard
           </motion.div>

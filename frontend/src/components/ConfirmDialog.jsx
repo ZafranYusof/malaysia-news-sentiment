@@ -72,13 +72,13 @@ const ConfirmDialog = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60  animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget && !loading) onClose(); }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="bg-paper dark:bg-[#0a0a0a] border-2 border-ink dark:border-paper max-w-md w-full shadow-2xl">
+      <div className="bg-paper dark:bg-[#0a0a0a] border-2 border-ink dark:border-paper max-w-md w-full shadow-sm">
         {/* Header bar */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-[#e5e5e5] dark:border-[#222]">
           <div className="flex items-center gap-2.5">

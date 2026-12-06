@@ -18,7 +18,7 @@ const JournalistsPage = () => (
         icon: BarChart3,
         title: 'Multi-Outlet Comparison',
         desc: 'See how The Star, Malaysiakini, Bernama, and 50+ outlets cover the same story differently. Spot editorial bias at a glance.',
-        color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+        color: 'bg-ink dark:bg-paper/10 text-accent dark:text-blue-400',
       },
       {
         icon: Bell,

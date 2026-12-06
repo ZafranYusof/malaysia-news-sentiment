@@ -72,7 +72,7 @@ const SharedArticle = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#fafaf9] dark:bg-[#0f0f0f]">
         <div className="text-center">
-          <div className="text-4xl mb-4">📰</div>
+          <div className="text-4xl mb-4"></div>
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Article Not Found</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400">{error}</p>
         </div>

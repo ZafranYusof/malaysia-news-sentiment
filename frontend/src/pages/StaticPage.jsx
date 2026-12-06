@@ -16,7 +16,7 @@ const staggerItem = {
 const PAGES = {
   '/api': {
     title: 'API Documentation',
-    emoji: '⚡',
+    emoji: '',
     sections: [
       { heading: 'Getting Started', content: 'Our REST API allows you to integrate sentiment analysis into your own applications. All endpoints return JSON and require authentication via API key.' },
       { heading: 'Authentication', content: 'Include your API key in the Authorization header: Authorization: Bearer YOUR_API_KEY. Get your key from the Settings page after signing up.' },
@@ -26,7 +26,7 @@ const PAGES = {
   },
   '/jobs': {
     title: 'Careers',
-    emoji: '🚀',
+    emoji: '',
     sections: [
       { heading: 'Join Our Team', content: 'We\'re building the future of news intelligence in Malaysia. Join us if you\'re passionate about AI, NLP, and making information accessible.' },
       { heading: 'Open Positions', content: '• Senior AI Engineer — Full-time, Kuantan\n• Rust Backend Developer — Contract, Remote\n• Media Analyst (BM/EN) — Full-time, Cyberjaya\n• Security Ops Architect — Full-time, Remote' },

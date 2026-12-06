@@ -279,7 +279,7 @@ const CommentItem = ({ c, onLike, timeAgo, sentimentColor, onUserClick, currentU
             😊+
           </button>
           {showReactionPicker && (
-            <div className="absolute bottom-full right-0 mb-1 flex gap-0.5 p-1.5 bg-white dark:bg-[#1a1a1a] border border-[#e5e5e5] dark:border-[#333] shadow-lg z-20">
+            <div className="absolute bottom-full right-0 mb-1 flex gap-0.5 p-1.5 bg-white dark:bg-[#1a1a1a] border border-[#e5e5e5] dark:border-[#333] shadow-sm z-20">
               {ALLOWED_REACTIONS.map(emoji => (
                 <button key={emoji} onClick={() => handleReact(emoji)}
                   className="w-7 h-7 flex items-center justify-center text-sm hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
@@ -554,7 +554,7 @@ const CommunityPage = () => {
     <>
     <PageAnimCSS />
     {newCommentBanner && (
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-white dark:bg-[#1a1a1a] border border-black/10 dark:border-white/10 px-4 py-2.5 text-sm font-medium shadow-lg flex items-center gap-2" style={{animation:"slideDown 0.3s ease-out"}}>
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-white dark:bg-[#1a1a1a] border border-black/10 dark:border-white/10 px-4 py-2.5 text-sm font-medium shadow-sm flex items-center gap-2" style={{animation:"slideDown 0.3s ease-out"}}>
         💬 {newCommentBanner} posted a new comment
         <button onClick={() => setNewCommentBanner(null)} className="ml-2 text-xs text-gray-400 hover:text-black dark:hover:text-white">✕</button>
       </div>

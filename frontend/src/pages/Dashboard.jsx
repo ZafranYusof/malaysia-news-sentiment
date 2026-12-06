@@ -292,7 +292,7 @@ const CommunityInline = () => {
                     {ht.controversy > 30 && (
                       <>
                         <span>·</span>
-                        <span className="text-amber-500 font-semibold">⚡ {ht.controversy}% controversial</span>
+                        <span className="text-amber-500 font-semibold"> {ht.controversy}% controversial</span>
                       </>
                     )}
                   </div>
@@ -1357,7 +1357,7 @@ const Dashboard = () => {
       {/* Pull-to-refresh indicator */}
       {isMobile && (pullDistance > 0 || isRefreshing) && (
         <div className="flex items-center justify-center overflow-hidden transition-all" style={{ height: pullDistance, opacity: Math.min(pullDistance / 80, 1) }}>
-          <div className={`text-blue-600 ${isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `rotate(${pullDistance * 3}deg)` }}>
+          <div className={`text-accent ${isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `rotate(${pullDistance * 3}deg)` }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
             </svg>
@@ -2203,7 +2203,7 @@ const Dashboard = () => {
         </AnimatePresence>
 
         <motion.button
-          className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white"
+          className="w-12 h-12 rounded-full bg-ink dark:bg-paper flex items-center justify-center text-white"
           onClick={() => { hapticImpact('Medium'); handleManualForecast(); }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -2247,7 +2247,7 @@ const Dashboard = () => {
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Export PPTX</span>
                 </button>
                 <button className="w-full flex items-center gap-3 px-4 py-3 rounded-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors text-left" onClick={() => { handlePrint(); setShowExportSheet(false); }}>
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500">
+                  <div className="w-9 h-9 rounded-xl bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/10 flex items-center justify-center text-accent">
                     <Printer size={18} />
                   </div>
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Print Report</span>

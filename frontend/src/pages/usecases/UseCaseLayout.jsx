@@ -202,7 +202,7 @@ const UseCaseLayout = ({ badge, title, subtitle, features, steps }) => {
           <motion.div variants={staggerItem}>
             <motion.button
               onClick={() => navigate('/register')}
-              className="px-8 py-3.5 text-base font-semibold text-white bg-accent rounded-xl shadow-lg shadow-accent/25 hover:shadow-accent/40 transition-all"
+              className="px-8 py-3.5 text-base font-semibold text-white bg-accent rounded-xl shadow-sm shadow-accent/25 hover:shadow-accent/40 transition-all"
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}
             >
               Get Started Free <ArrowRight className="inline w-4 h-4 ml-1" />
@@ -224,11 +224,11 @@ const UseCaseLayout = ({ badge, title, subtitle, features, steps }) => {
             {features.map((f, i) => (
               <motion.div
                 key={i}
-                className="relative p-6 bg-white dark:bg-[#1a1a1a] border border-[#eee] dark:border-[#2a2a2a] rounded-2xl group overflow-hidden"
+                className="relative p-6 bg-white dark:bg-[#1a1a1a] border border-[#eee] dark:border-[#2a2a2a] rounded-lg group overflow-hidden"
                 variants={staggerItem}
                 whileHover={{ y: -6, transition: { duration: 0.3 } }}
               >
-                <div className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-accent/30 transition-colors duration-300 pointer-events-none" />
+                <div className="absolute inset-0 rounded-lg border border-transparent group-hover:border-accent/30 transition-colors duration-300 pointer-events-none" />
                 <div className="relative flex gap-4">
                   <div className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center ${f.color}`}>
                     <f.icon className="w-6 h-6" />
@@ -254,7 +254,7 @@ const UseCaseLayout = ({ badge, title, subtitle, features, steps }) => {
             {steps.map((step, i) => (
               <motion.div
                 key={step.num}
-                className="relative text-center p-8 bg-[#fafaf9] dark:bg-[#0f0f0f] border border-[#eee] dark:border-[#2a2a2a] rounded-2xl"
+                className="relative text-center p-8 bg-[#fafaf9] dark:bg-[#0f0f0f] border border-[#eee] dark:border-[#2a2a2a] rounded-lg"
                 variants={staggerItem}
                 whileHover={{ y: -6 }}
               >
@@ -283,7 +283,7 @@ const UseCaseLayout = ({ badge, title, subtitle, features, steps }) => {
       <AnimatedSection className="py-16 px-6" variants={fadeInUp}>
         <div className="max-w-3xl mx-auto text-center">
           <motion.div
-            className="relative p-12 rounded-3xl overflow-hidden"
+            className="relative p-12 rounded-lg overflow-hidden"
             whileInView={{ opacity: 1, scale: 1 }}
             initial={{ opacity: 0, scale: 0.95 }}
             viewport={{ once: true }}
@@ -300,14 +300,14 @@ const UseCaseLayout = ({ badge, title, subtitle, features, steps }) => {
               }}
               transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
             />
-            <div className="absolute inset-0 rounded-3xl border border-accent/20" />
+            <div className="absolute inset-0 rounded-lg border border-accent/20" />
 
             <div className="relative z-10">
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Ready to get started?</h2>
               <p className="text-gray-500 dark:text-gray-400 mb-8">Free to use. No credit card required.</p>
               <motion.button
                 onClick={() => navigate('/register')}
-                className="px-8 py-3.5 text-base font-semibold text-white bg-accent rounded-xl shadow-lg shadow-accent/25 hover:shadow-accent/40 transition-all"
+                className="px-8 py-3.5 text-base font-semibold text-white bg-accent rounded-xl shadow-sm shadow-accent/25 hover:shadow-accent/40 transition-all"
                 whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}
               >
                 Get Started Free <ArrowRight className="inline w-4 h-4 ml-1" />

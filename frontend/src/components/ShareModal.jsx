@@ -134,7 +134,7 @@ const ShareModal = ({ isOpen, onClose, article }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[1100] bg-black/40 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[1100] bg-black/40 -[2px]"
           />
 
           {/* Modal */}

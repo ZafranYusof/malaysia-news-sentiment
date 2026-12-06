@@ -722,7 +722,7 @@ export default function EntityGraphPage() {
               onClick={() => setTypeFilter(t)}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
                 typeFilter === t
-                  ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600'
+                  ? 'bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/15 text-accent'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
               }`}
             >
@@ -739,7 +739,7 @@ export default function EntityGraphPage() {
               onClick={() => setTimeframe(o.k)}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
                 timeframe === o.k
-                  ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600'
+                  ? 'bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/15 text-accent'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
               }`}
             >
@@ -769,14 +769,14 @@ export default function EntityGraphPage() {
         {isMobile && data.nodes.length > 0 && (
           <div className="flex gap-1 bg-white dark:bg-[#1a1a1a] border border-[#eee] dark:border-[#2a2a2a] rounded-lg p-0.5">
             <button
-              className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600' : 'text-gray-400'}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/15 text-accent' : 'text-gray-400'}`}
               onClick={() => setViewMode('list')}
               title="List View"
             >
               <List size={16} />
             </button>
             <button
-              className={`p-1.5 rounded-md transition-all ${viewMode === 'graph' ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600' : 'text-gray-400'}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'graph' ? 'bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/15 text-accent' : 'text-gray-400'}`}
               onClick={() => setViewMode('graph')}
               title="Graph View"
             >
@@ -1081,7 +1081,7 @@ export default function EntityGraphPage() {
 
               {detailLoading ? (
                 <div className="flex items-center justify-center h-32">
-                  <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                 </div>
               ) : detail ? (
                 <div className="space-y-5">
@@ -1090,7 +1090,7 @@ export default function EntityGraphPage() {
                     <div className="flex items-center gap-2">
                       <h3 className="text-lg font-bold text-gray-900 dark:text-white" style={{ fontFamily: "'Playfair Display', serif" }}>{detail.name}</h3>
                     </div>
-                    <span className="inline-block mt-2 text-[11px] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded capitalize">{detail.category}</span>
+                    <span className="inline-block mt-2 text-[11px] font-semibold text-accent bg-paper dark:bg-paper-dark dark:bg-ink dark:bg-paper/10 px-2 py-0.5 rounded capitalize">{detail.category}</span>
                   </div>
 
                   {/* Tab bar - thin underline editorial style */}
@@ -1284,7 +1284,7 @@ export default function EntityGraphPage() {
                         <div className="space-y-1">
                           {detail.connectedEntities.slice(0, 12).map(c => (
                             <div key={c.name} className="flex justify-between py-1.5 text-[11px] border-b border-[#e5e5e5] dark:border-[#222] last:border-0">
-                              <span className="text-blue-600 cursor-pointer hover:underline" onClick={() => handleNodeClick(c.name)}>{c.name}</span>
+                              <span className="text-accent cursor-pointer hover:underline" onClick={() => handleNodeClick(c.name)}>{c.name}</span>
                               <span className="text-gray-400">{c.coOccurrences}x</span>
                             </div>
                           ))}

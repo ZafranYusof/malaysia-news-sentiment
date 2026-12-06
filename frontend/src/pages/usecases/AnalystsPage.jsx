@@ -12,7 +12,7 @@ const AnalystsPage = () => (
         icon: LineChart,
         title: 'Real-Time Dashboard',
         desc: 'Live sentiment tracking across sectors — politics, economy, tech, and more. See market-moving narratives as they develop.',
-        color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+        color: 'bg-ink dark:bg-paper/10 text-accent dark:text-blue-400',
       },
       {
         icon: Zap,

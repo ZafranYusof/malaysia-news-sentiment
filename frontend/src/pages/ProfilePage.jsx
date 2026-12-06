@@ -9,7 +9,7 @@ import api from '../services/api';
 import {
   User, Mail, Calendar, Shield, Edit3, ExternalLink, Bookmark, MessageSquare,
   Share2, TrendingUp, Clock, Settings, Globe, Bell, Eye, BarChart3, FileText,
-  Search, MapPin, Award, Activity, ChevronRight, Sparkles, Target, Zap,
+  Search, MapPin, Award, Activity, ChevronRight,  Target, Zap,
   X, Save, Loader2, Camera, Phone
 } from 'lucide-react';
 
@@ -385,11 +385,11 @@ const ProfilePage = () => {
               <img
                 src={user.avatar}
                 alt={user.name}
-                className="w-24 h-24 object-cover border-4 border-paper dark:border-[#111] shadow-lg"
+                className="w-24 h-24 object-cover border-4 border-paper dark:border-[#111] shadow-sm"
                 loading="lazy"
               />
             ) : (
-              <div className="w-24 h-24 bg-accent/10 text-accent flex items-center justify-center text-3xl font-bold font-display border-4 border-paper dark:border-[#111] shadow-lg">
+              <div className="w-24 h-24 bg-accent/10 text-accent flex items-center justify-center text-3xl font-bold font-display border-4 border-paper dark:border-[#111] shadow-sm">
                 {initials}
               </div>
             )}
@@ -604,7 +604,7 @@ const ProfilePage = () => {
           {/* Community Activity Section */}
           <div className="border border-[#e5e5e5] dark:border-[#222] bg-[#fafafa] dark:bg-[#111]">
             <div className="px-4 py-2.5 border-b border-[#e5e5e5] dark:border-[#222] flex items-center gap-2">
-              <Sparkles size={12} className="text-ink-muted" />
+              <BarChart3 size={12} className="text-ink-muted" />
               <h2 className="text-[10px] font-semibold text-ink dark:text-paper uppercase tracking-[0.2em] font-sans">
                 {t('community', 'Community')}
               </h2>
@@ -651,7 +651,7 @@ const ProfilePage = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.2 }}
-              className="w-full max-w-2xl bg-white dark:bg-[#0f0f0f] border border-[#e5e5e5] dark:border-[#222] shadow-xl"
+              className="w-full max-w-2xl bg-white dark:bg-[#0f0f0f] border border-[#e5e5e5] dark:border-[#222] shadow-sm"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e5e5] dark:border-[#222]">

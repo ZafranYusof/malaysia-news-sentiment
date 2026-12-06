@@ -349,13 +349,13 @@ const ExportPPT = ({ articles = [], distribution = {}, sources = [], query = '' 
                       Generate a professional presentation with your current analysis data.
                     </p>
                     <div className="export-ppt-slides-preview">
-                      <div className="slide-preview-item">📊 Title Slide</div>
-                      <div className="slide-preview-item">📋 Executive Summary</div>
+                      <div className="slide-preview-item"> Title Slide</div>
+                      <div className="slide-preview-item"> Executive Summary</div>
                       <div className="slide-preview-item">🥧 Sentiment Distribution</div>
                       <div className="slide-preview-item">👤 Top Entities</div>
-                      <div className="slide-preview-item">📰 Source Analysis</div>
-                      <div className="slide-preview-item">🔍 Key Findings</div>
-                      <div className="slide-preview-item">💡 Recommendations</div>
+                      <div className="slide-preview-item"> Source Analysis</div>
+                      <div className="slide-preview-item"> Key Findings</div>
+                      <div className="slide-preview-item"> Recommendations</div>
                     </div>
                     <div className="export-ppt-stats">
                       <span>{articles.length} articles</span>

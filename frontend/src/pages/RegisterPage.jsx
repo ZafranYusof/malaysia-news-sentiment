@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -18,6 +19,7 @@ const RegisterPage = () => {
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -105,7 +107,7 @@ const RegisterPage = () => {
                   Real-Time Tracking
                 </h4>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  Monitor sentiment shifts as they happen across 14+ Malaysian news sources
+                  Monitor sentiment shifts across Malaysian news sources in near real-time
                 </p>
               </div>
 
@@ -114,7 +116,7 @@ const RegisterPage = () => {
                   AI Classification
                 </h4>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  Powered by Malaya NLP for accurate Malaysian context understanding
+                  Uses Malaya NLP for Malaysian context understanding
                 </p>
               </div>
 
@@ -128,22 +130,11 @@ const RegisterPage = () => {
               </div>
             </div>
 
-            {/* Stats grid */}
+            {/* Value prop */}
             <div className="border-2 border-zinc-900 dark:border-zinc-700 p-6 bg-white dark:bg-zinc-800">
-              <div className="grid grid-cols-3 gap-6 text-center">
-                <div>
-                  <div className="text-3xl font-serif font-bold text-red-700 dark:text-red-500">14+</div>
-                  <div className="text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mt-1">Sources</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-serif font-bold text-red-700 dark:text-red-500">24/7</div>
-                  <div className="text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mt-1">Monitor</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-serif font-bold text-red-700 dark:text-red-500">95%</div>
-                  <div className="text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mt-1">Accuracy</div>
-                </div>
-              </div>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Create an account to access the full dashboard, save bookmarks, schedule digests, and generate custom reports from indexed Malaysian news.
+              </p>
             </div>
 
             {/* Tagline */}
@@ -215,7 +206,7 @@ const RegisterPage = () => {
               {errors.email && <p className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.email}</p>}
             </div>
 
-            <div>
+            <div className="relative">
               <label htmlFor="password" className="block text-sm font-medium text-zinc-900 dark:text-zinc-300 mb-2 uppercase tracking-wide">
                 Password
               </label>
@@ -229,6 +220,14 @@ const RegisterPage = () => {
                 className="w-full px-4 py-3 border-2 border-zinc-900 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-red-700 dark:focus:border-red-500 transition-colors"
                 placeholder="Min. 8 characters"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-[38px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
               {errors.password && <p className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.password}</p>}
             </div>
 

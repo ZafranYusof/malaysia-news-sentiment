@@ -7,7 +7,7 @@ const AiDigestCard = ({ digest, loading, topic }) => {
   if (loading) {
     return (
       <div className="digest-panel is-loading">
-        <div className="digest-avatar">🤖</div>
+        <div className="digest-avatar"></div>
         <div className="digest-body">
           <div className="digest-header">
             <span className="digest-tag">AI Digest</span>
@@ -45,7 +45,7 @@ const AiDigestCard = ({ digest, loading, topic }) => {
       <div className="forecast-split-layout">
         {/* Left column: Avatar Box */}
         <div className="forecast-score-box digest-avatar-box">
-          <div className="digest-bot-icon">🤖</div>
+          <div className="digest-bot-icon"></div>
           <div className="score-desc">{t('aiAgentActive', 'AI AGENT ACTIVE')}</div>
         </div>
         
