@@ -322,58 +322,36 @@ const Footer = () => (
 
 // ── News Ticker (Bloomberg/CNN style) ──
 const NewsTicker = () => {
-  const tickerItems = [
-    { text: "PM Anwar announces RM50 billion infrastructure package for East Malaysia", sentiment: "positive" },
-    { text: "Ringgit hits 6-month low against Singapore dollar amid global uncertainty", sentiment: "negative" },
-    { text: "Malaysia's tech sector attracts record RM12B in FDI for Q1 2026", sentiment: "positive" },
-    { text: "BNM holds overnight rate steady at 3.0% amid inflation concerns", sentiment: "neutral" },
-    { text: "Harimau Malaya qualifies for Asian Cup knockout stage after 2-1 win", sentiment: "positive" },
-    { text: "Floods displace 15,000 residents in Kelantan and Terengganu", sentiment: "negative" },
-    { text: "Malaysia ranks 3rd in ASEAN digital economy readiness index", sentiment: "positive" },
-    { text: "Parliament debates new data protection amendments this week", sentiment: "neutral" },
-    { text: "Petronas signs RM8B deepwater exploration deal with Petrobras", sentiment: "positive" },
-    { text: "Youth unemployment rate rises to 12.3% in latest BNM quarterly report", sentiment: "negative" },
-  ];
-
-  const sentimentColor = {
-    positive: 'bg-green-500',
-    negative: 'bg-red-500',
-    neutral: 'bg-amber-500',
-  };
-
-  const items = [...tickerItems, ...tickerItems];
-
+  const [articles, setArticles] = useState([]);
+  const [isLive, setIsLive] = useState(false);
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    let alive = true;
+    fetch('https://mynewsa-api.onrender.com/api/v1/public/articles?limit=8')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => { if (alive && Array.isArray(data.articles) && data.articles.length) { setArticles(data.articles.filter(a => a.title)); setIsLive(true); } })
+      .catch(() => { if (alive) { setArticles([]); setIsLive(false); } });
+    return () => { alive = false; };
+  }, []);
+  const sentimentColor = { Positive: 'bg-[#9A493D]', Negative: 'bg-[#64796D]', Neutral: 'bg-[#B38B42]' };
+  const safetyFilter = /\b(nude|nudes|sexual(ly)?|rape|raped|porn|pornographic|suicide|self-harm|child abuse|schoolgirls)\b/i;
+  const displayArticles = articles.filter(a => !safetyFilter.test(`${a.title||''} ${a.description||''}`));
+  const items = displayArticles.length ? (reduceMotion ? displayArticles.slice(0,4) : [...displayArticles, ...displayArticles]) : [];
   return (
-    <div className="relative overflow-hidden bg-ink dark:bg-[#1A1A1A] border-y border-ink/20 dark:border-paper/20">
-      <style>{`
-        @keyframes ticker-scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .ticker-track {
-          animation: ticker-scroll 60s linear infinite;
-        }
-        .ticker-track:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
-      <div className="flex items-center">
-        <div className="flex-shrink-0 px-4 py-2.5 bg-accent flex items-center gap-2 z-10 border-r border-accent/50">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-          </span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white font-sans">Live</span>
+    <div className="relative overflow-hidden border-y border-[#332E28] bg-[#171512] text-[#F4F0E8]">
+      <style>{`@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}.ticker-track{animation:ticker-scroll 72s linear infinite}.ticker-track:hover{animation-play-state:paused}@media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important;transform:none!important}}`}</style>
+      <div className="flex min-h-[58px] items-stretch">
+        <div className={`z-10 flex shrink-0 flex-col justify-center border-r border-[#F4F0E8]/20 px-4 sm:px-6 ${isLive ? 'bg-[#8F342A]' : 'bg-[#39342D]'}`}>
+          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.2em]">{items.length ? 'Latest articles' : 'News desk'}</span>
+          <span className="mt-1 text-[8px] uppercase tracking-[0.14em] text-[#F4F0E8]/65">{items.length ? 'From indexed feed' : 'No suitable headlines'}</span>
         </div>
-        <div className="overflow-hidden flex-1">
-          <div className="ticker-track flex items-center whitespace-nowrap">
-            {items.map((item, i) => (
-              <div key={i} className="flex items-center gap-3 px-6 py-2.5">
-                <span className={`inline-block w-1.5 h-1.5 ${sentimentColor[item.sentiment]}`} />
-                <span className="text-xs text-paper/90 font-sans">{item.text}</span>
-              </div>
-            ))}
-          </div>
+        <div className="min-w-0 flex-1 overflow-hidden" aria-label={isLive ? 'Recent indexed Malaysian news articles' : 'News feed unavailable'}>
+          {items.length ? <div className={`ticker-track flex w-max items-center ${reduceMotion ? 'flex-wrap w-full' : ''}`}>
+            {items.map((item,i)=><a key={`${item._id||item.url}-${i}`} href={item.url||'#'} target="_blank" rel="noreferrer" className="flex max-w-[360px] items-center gap-3 border-r border-[#F4F0E8]/10 px-5 py-3 no-underline hover:bg-white/5 sm:max-w-[460px]">
+              <span className={`h-2 w-2 shrink-0 ${sentimentColor[item.sentiment]||'bg-[#B38B42]'}`} />
+              <span className="min-w-0"><span className="block truncate text-[11px] font-medium leading-5 text-[#F4F0E8]">{item.title}</span><span className="mt-0.5 block truncate font-mono text-[8px] uppercase tracking-[0.12em] text-[#C8BFB1]">{item.source||'News source'} · {item.sentiment||'Unclassified'}</span></span>
+            </a>)}
+          </div> : <div className="flex h-full items-center px-5 text-[10px] uppercase tracking-[0.12em] text-[#C8BFB1]">Recent headlines are temporarily unavailable. No sample headlines are shown as live.</div>}
         </div>
       </div>
     </div>
@@ -390,7 +368,7 @@ const NewsroomDeskAnchor = () => (
     </div>
     <div className="relative mx-auto flex min-h-[360px] max-w-6xl items-end px-6 py-14 sm:min-h-[440px] sm:py-20">
       <div className="max-w-2xl border-l-[3px] border-[#D4A574] pl-6 sm:pl-9">
-        <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.24em] text-[#D4A574]">02 / Newsroom signal</p>
+        <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.24em] text-[#D4A574]">Newsroom signal / indexed feed</p>
         <h2 className="mb-4 font-['Playfair_Display'] text-3xl font-bold leading-tight text-[#F4F0E8] sm:text-5xl">Every story leaves a trace.</h2>
         <p className="max-w-xl font-sans text-sm leading-relaxed text-[#E2DED5] sm:text-base">Sources, topics and sentiment meet in one readable editorial view.</p>
       </div>
@@ -405,6 +383,18 @@ const LandingHeatmap = () => {
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState(false);
   const [activeFilter, setActiveFilter] = useState('All states');
+  const [selectedState, setSelectedState] = useState(null);
+  const stateGeometries = useRef({});
+  const stateFeatureIds = useRef({});
+  const selectedStateId = useRef(null);
+  const focusState = (state) => {
+    setSelectedState(state);
+    const map=mapRef.current; const geometry=stateGeometries.current[state]; if(!map||!geometry)return;
+    const nextId=stateFeatureIds.current[state]; if(selectedStateId.current!==null)map.setFeatureState({source:'states',id:selectedStateId.current},{selected:false});
+    if(nextId!==undefined){map.setFeatureState({source:'states',id:nextId},{selected:true});selectedStateId.current=nextId;}
+    const points=[]; const walk=(v)=>{if(Array.isArray(v)&&typeof v[0]==='number'&&typeof v[1]==='number')points.push(v);else if(Array.isArray(v))v.forEach(walk);}; walk(geometry.coordinates);
+    if(points.length){const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]); map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:6,duration:650});}
+  };
 
   const sampleData = [
     { state: 'Selangor', avgSentiment: 0.15, articleCount: 93 },
@@ -452,7 +442,7 @@ const LandingHeatmap = () => {
         geojson.features.forEach((f,i)=>{
           const raw=f.properties.state||f.properties.name||'';
           const state=stateNameNormalize[raw]||raw;
-          f.properties.state=state; f.id=i;
+          f.properties.state=state; f.id=i; stateGeometries.current[state]=f.geometry; stateFeatureIds.current[state]=i;
           const d=dataByState[state]; f.properties.sentiment=d?d.avgSentiment:null; f.properties.articleCount=d?d.articleCount:0;
         });
         map.addSource('states',{type:'geojson',data:geojson});
@@ -461,8 +451,11 @@ const LandingHeatmap = () => {
           'fill-opacity':0.72,
         }});
         map.addLayer({id:'state-borders',type:'line',source:'states',paint:{'line-color':'#F7F3EB','line-width':1.1,'line-opacity':0.9}});
-        map.addLayer({id:'state-hover',type:'line',source:'states',paint:{'line-color':'#27231F','line-width':['case',['boolean',['feature-state','hovered'],false],2.2,0]}});
+        map.addLayer({id:'state-hover',type:'line',source:'states',paint:{'line-color':['case',['boolean',['feature-state','selected'],false],'#8F342A','#27231F'],'line-width':['case',['boolean',['feature-state','selected'],false],3.2,['boolean',['feature-state','hovered'],false],2.2,0]}});
         popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:12,className:'landing-map-popup'});
+        map.on('click','state-fills',(e)=>{if(!e.features?.length)return;const feature=e.features[0];setSelectedState(feature.properties.state);if(selectedStateId.current!==null)map.setFeatureState({source:'states',id:selectedStateId.current},{selected:false});map.setFeatureState({source:'states',id:feature.id},{selected:true});selectedStateId.current=feature.id;});
+        map.on('mouseenter','state-fills',()=>{map.getCanvas().style.cursor='pointer';});
+        map.on('mouseleave','state-fills',()=>{map.getCanvas().style.cursor='';});
         map.on('mousemove','state-fills',(e)=>{
           if(!e.features?.length)return;
           const feature=e.features[0];
@@ -484,12 +477,12 @@ const LandingHeatmap = () => {
 
   return (
     <AnimatedSection className="coverage-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
-      <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">05 / Geography</div>
+      <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">06 / Geography</div>
       <div className="relative mx-auto max-w-6xl">
         <motion.div variants={staggerItem} className="mb-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div><p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">Malaysia, by state</p>
             <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl font-bold leading-tight text-ink dark:text-paper">The national<br/><span className="italic font-normal text-accent">mood, mapped.</span></h2></div>
-          <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint md:pb-1">Explore how news sentiment differs across all 13 states and federal territories.</p>
+          <p className="max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-faint md:pb-1">Interactive map with an illustrative sample snapshot across 13 states and 3 federal territories.</p>
         </motion.div>
         <div className="grid gap-0 border border-ink/15 dark:border-paper/15 lg:grid-cols-[1fr_300px]">
           <motion.div variants={staggerItem} className="relative min-h-[340px] bg-[#E8E0D1] dark:bg-[#171512]">
@@ -498,9 +491,9 @@ const LandingHeatmap = () => {
             <div className="absolute bottom-3 left-3 bg-paper/90 dark:bg-[#171512]/90 px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-ink-muted dark:text-ink-faint">DOSM state boundaries · CARTO basemap</div>
           </motion.div>
           <motion.aside variants={staggerItem} className="flex flex-col border-t border-ink/15 bg-[#FBF8F1] dark:bg-[#171512] dark:border-paper/15 lg:border-l lg:border-t-0">
-            <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4 dark:border-paper/10"><h3 className="font-['Playfair_Display'] text-lg font-bold text-ink dark:text-paper">State signals</h3><span className="text-[9px] font-mono uppercase tracking-[0.15em] text-ink-muted dark:text-ink-faint">Sample view</span></div>
+            <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4 dark:border-paper/10"><h3 className="font-['Playfair_Display'] text-lg font-bold text-ink dark:text-paper">State signals</h3><span className="text-[9px] font-mono uppercase tracking-[0.15em] text-ink-muted dark:text-ink-faint">Sample data · illustrative</span></div>
             <div className="flex flex-wrap gap-1.5 border-b border-ink/10 px-4 py-3 dark:border-paper/10">{['All states','Positive','Neutral','Negative'].map((f)=><button key={f} onClick={()=>setActiveFilter(f)} className={`px-2 py-1 text-[9px] uppercase tracking-[0.1em] border transition-colors ${activeFilter===f?'border-accent text-accent':'border-transparent text-ink-muted dark:text-ink-faint hover:border-ink/20'}`}>{f}</button>)}</div>
-            <div className="divide-y divide-ink/10 dark:divide-paper/10 lg:max-h-[270px] lg:overflow-y-auto">{visibleData.slice(0,8).map((d,i)=>{const sentiment=d.avgSentiment>0.1?'Positive':d.avgSentiment>-0.1?'Neutral':'Negative';return <div key={d.state} className="flex items-center gap-3 px-5 py-3"><span className="w-6 font-mono text-[10px] text-ink-faint">{String(i+1).padStart(2,'0')}</span><span className="h-2 w-2 shrink-0" style={{backgroundColor:mapColors[sentiment]}}/><span className="min-w-0 flex-1 truncate text-sm text-ink dark:text-paper">{d.state}</span><span className="font-mono text-[10px] text-ink-muted dark:text-ink-faint">{d.articleCount}</span></div>})}</div>
+            <div className="divide-y divide-ink/10 dark:divide-paper/10 lg:max-h-[270px] lg:overflow-y-auto">{visibleData.slice(0,8).map((d,i)=>{const sentiment=d.avgSentiment>0.1?'Positive':d.avgSentiment>-0.1?'Neutral':'Negative';return <button type="button" key={d.state} onClick={()=>focusState(d.state)} aria-pressed={selectedState===d.state} className={`flex w-full items-center gap-3 px-5 py-3 text-left transition-colors ${selectedState===d.state?'bg-[#EDE2D0] dark:bg-[#29231B]':'hover:bg-[#F2ECE1] dark:hover:bg-[#211D18]'}`}><span className="w-6 font-mono text-[10px] text-ink-faint">{String(i+1).padStart(2,'0')}</span><span className="h-2 w-2 shrink-0" style={{backgroundColor:mapColors[sentiment]}}/><span className="min-w-0 flex-1 truncate text-sm text-ink dark:text-paper">{d.state}</span><span className="font-mono text-[10px] text-ink-muted dark:text-ink-faint">{d.articleCount}</span></button>})}</div>
             <div className="mt-auto grid grid-cols-3 border-t border-ink/10 dark:border-paper/10">{[['Positive',mapColors.Positive],['Neutral',mapColors.Neutral],['Negative',mapColors.Negative]].map(([label,color])=><div key={label} className="flex items-center justify-center gap-1.5 px-2 py-3"><i className="h-2 w-2" style={{backgroundColor:color}}/><span className="text-[8px] uppercase tracking-[0.1em] text-ink-muted dark:text-ink-faint">{label}</span></div>)}</div>
           </motion.aside>
         </div>
@@ -508,6 +501,33 @@ const LandingHeatmap = () => {
       <style>{`.landing-map-popup .maplibregl-popup-content{background:#FAF8F3;border:1px solid rgba(26,26,26,.15);border-radius:0;box-shadow:none;padding:10px 12px}.landing-map-popup .maplibregl-popup-tip{border-top-color:#FAF8F3;border-bottom-color:#FAF8F3}`}</style>
     </AnimatedSection>
   );
+};
+
+// ── Live article-to-insight editorial case study ──
+const ArticleCaseStudy = () => {
+  const [articles,setArticles]=useState([]); const [active,setActive]=useState(0); const [loading,setLoading]=useState(true);
+  useEffect(()=>{let alive=true;fetch('https://mynewsa-api.onrender.com/api/v1/public/articles?limit=6').then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(alive)setArticles((d.articles||[]).filter(a=>a.title).slice(0,6));}).catch(()=>{if(alive)setArticles([]);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[]);
+  const safetyFilter=/\b(nude|nudes|sexual(ly)?|rape|raped|porn|pornographic|suicide|self-harm|child abuse|schoolgirls)\b/i;
+  const safeArticles=articles.filter(a=>!safetyFilter.test(`${a.title||''} ${a.description||''}`));
+  const article=safeArticles[active];
+  const sentiment=article?.sentiment||'Unclassified';
+  const sentimentClass=sentiment.toLowerCase()==='positive'?'text-[#28614D] border-[#28614D]/40':sentiment.toLowerCase()==='negative'?'text-[#963F34] border-[#963F34]/40':'text-[#8B6B25] border-[#8B6B25]/40';
+  return <AnimatedSection className="relative overflow-hidden border-t border-[#F4F0E8]/15 bg-[#171512] px-6 py-20 text-[#F4F0E8]" variants={staggerContainer}>
+    <div className="absolute top-5 left-6 font-mono text-[9px] uppercase tracking-[0.2em] text-[#D4A574]">05 / From article to signal</div>
+    <div className="relative mx-auto max-w-6xl">
+      <div className="mb-9 grid gap-5 md:grid-cols-[1fr_320px] md:items-end"><div><p className="mb-3 font-mono text-[9px] uppercase tracking-[0.22em] text-[#D4A574]">A story, examined</p><h2 className="font-['Playfair_Display'] text-4xl font-bold leading-tight sm:text-5xl">One headline.<br/><span className="italic font-normal text-[#D4A574]">A traceable signal.</span></h2></div><p className="max-w-sm text-sm leading-relaxed text-[#D0C9BD]">See how the system records the article’s source, publication time and sentiment label. This is analysis of the article—not a verdict on the people or events it describes.</p></div>
+      <div className="grid border border-[#F4F0E8]/20 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-h-[310px] border-b border-[#F4F0E8]/20 p-6 sm:p-9 lg:border-b-0 lg:border-r">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><span className="font-mono text-[9px] uppercase tracking-[0.17em] text-[#D4A574]">Indexed article · public feed</span>{article&&<span className={`border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.15em] ${sentimentClass}`}>{sentiment}</span>}</div>
+          {loading?<div className="animate-pulse space-y-4"><div className="h-7 w-5/6 bg-white/10"/><div className="h-7 w-2/3 bg-white/10"/><div className="h-3 w-1/3 bg-white/10"/></div>:article?<><h3 className="max-w-3xl font-['Playfair_Display'] text-2xl font-bold leading-snug sm:text-4xl">{article.title}</h3><p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#D0C9BD]">{article.description||'The source feed did not provide a separate article summary.'}</p><div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#F4F0E8]/15 pt-4 font-mono text-[9px] uppercase tracking-[0.12em] text-[#BBB2A5]"><span>{article.source||'Unknown source'}</span><span>{article.publishedAt?new Date(article.publishedAt).toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'}):'Publication date unavailable'}</span>{article.url&&<a href={article.url} target="_blank" rel="noreferrer" className="text-[#D4A574] underline underline-offset-4">Read original ↗</a>}</div></>:<div className="flex min-h-[220px] flex-col justify-center"><p className="font-['Playfair_Display'] text-2xl font-bold">Article preview unavailable</p><p className="mt-3 max-w-lg text-sm leading-relaxed text-[#D0C9BD]">The public feed could not be reached. No example article is substituted for live source material.</p></div>}
+        </div>
+        <aside className="flex flex-col"><div className="border-b border-[#F4F0E8]/15 px-5 py-4"><p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#D4A574]">Reading the record</p></div><div className="grid flex-1 grid-cols-[32px_1fr] content-center gap-x-3 gap-y-6 px-5 py-6 text-sm"><span className="font-mono text-[10px] text-[#D4A574]">01</span><span><b className="block text-[#F4F0E8]">Source</b><small className="text-[#BBB2A5]">Publisher retained with the article</small></span><span className="font-mono text-[10px] text-[#D4A574]">02</span><span><b className="block text-[#F4F0E8]">Publication</b><small className="text-[#BBB2A5]">Timestamp from the indexed record</small></span><span className="font-mono text-[10px] text-[#D4A574]">03</span><span><b className="block text-[#F4F0E8]">Sentiment label</b><small className="text-[#BBB2A5]">Model output; review article context</small></span></div>
+          {safeArticles.length>1&&<div className="grid grid-cols-2 border-t border-[#F4F0E8]/15"><button onClick={()=>setActive((active+safeArticles.length-1)%safeArticles.length)} className="px-4 py-3 text-left font-mono text-[9px] uppercase tracking-[0.13em] text-[#D4A574] hover:bg-white/5">← Previous</button><button onClick={()=>setActive((active+1)%safeArticles.length)} className="border-l border-[#F4F0E8]/15 px-4 py-3 text-right font-mono text-[9px] uppercase tracking-[0.13em] text-[#D4A574] hover:bg-white/5">Next →</button></div>}
+          <div className="border-t border-[#F4F0E8]/10 px-5 py-3 font-mono text-[8px] uppercase tracking-[0.13em] text-[#AAA093]">{safeArticles.length?`Article ${active+1} of ${safeArticles.length} · loaded from API`:'No suitable article available'}</div>
+        </aside>
+      </div>
+    </div>
+  </AnimatedSection>;
 };
 
 // ── Technology Stack Bar ──
@@ -520,7 +540,7 @@ const TechStackBar = () => {
   ];
   return (
     <AnimatedSection className="stack-editorial-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-14 px-6" variants={staggerContainer}>
-      <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">05 / The toolkit</div>
+      <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">07 / The toolkit</div>
       <div className="mx-auto max-w-6xl">
         <motion.div variants={staggerItem} className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div><p className="mb-2 text-[10px] font-sans uppercase tracking-[0.22em] text-accent">The newsroom engine</p>
@@ -540,6 +560,17 @@ const TechStackBar = () => {
   );
 };
 
+const FeatureArtwork = ({index}) => {
+  const titles=['Sentiment distribution','Entity relationship map','Topic movement','Source comparison','Editorial summary','Export format'];
+  const colors=['#C67A62','#D4A574','#82928B'];
+  if(index===0)return <div className="grid grid-cols-3 gap-px border border-[#F4F0E8]/20 bg-[#F4F0E8]/20">{['Positive','Neutral','Negative'].map((x,i)=><div key={x} className="bg-[#201D18] px-3 py-3"><i className="mb-2 block h-1 w-7" style={{background:colors[i]}}/><span className="font-mono text-[8px] uppercase tracking-[.12em] text-[#DED6C9]">{x}</span></div>)}</div>;
+  if(index===1)return <svg viewBox="0 0 480 96" className="h-24 w-full border border-[#F4F0E8]/15 bg-[#201D18]" role="img" aria-label="Illustrative entity relationship diagram"><g stroke="#8D7961" strokeWidth="1"><path d="M80 48 190 25M80 48 190 72M190 25 320 48M190 72 320 48M320 48 420 25M320 48 420 72"/></g><g fill="#D4A574"><circle cx="80" cy="48" r="8"/><circle cx="190" cy="25" r="6"/><circle cx="190" cy="72" r="6"/><circle cx="320" cy="48" r="8"/><circle cx="420" cy="25" r="6"/><circle cx="420" cy="72" r="6"/></g><g fill="#D8D0C5" fontSize="8" fontFamily="monospace"><text x="48" y="86">PERSON</text><text x="158" y="13">ORGANISATION</text><text x="292" y="86">TOPIC</text><text x="390" y="13">PLACE</text></g></svg>;
+  if(index===2)return <div className="space-y-2 border border-[#F4F0E8]/15 bg-[#201D18] p-3">{['Public policy','Cost of living','Technology','Education'].map((x,i)=><div key={x} className="grid grid-cols-[1fr_70px] items-center gap-3 border-b border-[#F4F0E8]/10 pb-2 last:border-0 last:pb-0"><span className="truncate text-[9px] text-[#DED6C9]">{x}</span><span className="h-1" style={{background:`linear-gradient(90deg,${colors[i%3]} ${38+i*12}%,#514A40 ${38+i*12}%)`}}/></div>)}</div>;
+  if(index===3)return <div className="grid grid-cols-3 border-l border-t border-[#F4F0E8]/15 bg-[#201D18]">{['Source A','Source B','Source C'].map((x,i)=><div key={x} className="border-b border-r border-[#F4F0E8]/15 p-3"><span className="font-mono text-[8px] uppercase text-[#D4A574]">{x}</span><div className="mt-3 space-y-1"><i className="block h-1 w-full" style={{background:colors[i]}}/><i className="block h-1 w-2/3 bg-[#655D51]"/><i className="block h-1 w-4/5 bg-[#655D51]"/></div></div>)}</div>;
+  if(index===4)return <div className="border-l-2 border-[#D4A574] bg-[#201D18] px-4 py-3"><p className="font-['Playfair_Display'] text-sm italic leading-relaxed text-[#F0E8DB]">“A measured summary, grounded in the articles behind the signal.”</p><p className="mt-2 font-mono text-[8px] uppercase tracking-[.12em] text-[#BFB6A9]">Illustrative summary layout</p></div>;
+  return <div className="flex flex-wrap items-center justify-between gap-3 border border-[#F4F0E8]/15 bg-[#201D18] px-4 py-3"><div><p className="font-['Playfair_Display'] text-sm font-bold">Research brief</p><p className="mt-1 font-mono text-[8px] uppercase tracking-[.12em] text-[#BFB6A9]">Selected coverage · editable output</p></div><div className="flex gap-2"><span className="border border-[#D4A574]/55 px-2 py-1 font-mono text-[8px] text-[#E0C29E]">PDF</span><span className="border border-[#F4F0E8]/20 px-2 py-1 font-mono text-[8px] text-[#D8D0C5]">CSV</span></div></div>;
+};
+
 // ── Landing Page ──
 const LandingPage = () => {
   const { user } = useAuth();
@@ -557,11 +588,10 @@ const LandingPage = () => {
 
   // Real stats from API
   const [realArticleCount, setRealArticleCount] = useState(null);
+  const [realSourceCount, setRealSourceCount] = useState(null);
   useEffect(() => {
-    fetch('https://mynewsa-api.onrender.com/api/history/public-stats')
-      .then(r => r.json())
-      .then(data => { if (data.totalArticles > 0) setRealArticleCount(data.totalArticles); })
-      .catch(() => {});
+    fetch('https://mynewsa-api.onrender.com/api/history/public-stats').then(r => r.ok ? r.json() : Promise.reject()).then(data => { if (Number(data.totalArticles) > 0) setRealArticleCount(Number(data.totalArticles)); }).catch(() => {});
+    fetch('https://mynewsa-api.onrender.com/api/v1/public/sources').then(r => r.ok ? r.json() : Promise.reject()).then(data => { const n=(data.sources||[]).filter(x=>x.name && x.name!=='Unknown' && Number(x.articleCount)>0).length; if(n>0)setRealSourceCount(n); }).catch(() => {});
   }, []);
 
   // Sticky mobile CTA
@@ -599,6 +629,7 @@ const LandingPage = () => {
     return () => clearTimeout(timeout);
   }, [typingText, isDeleting, typingIndex]);
 
+  const [activeFeature, setActiveFeature] = useState(0);
   const features = [
     { icon: BarChart3, title: 'Sentiment Analysis', desc: 'Classify news articles into positive, negative, and neutral sentiment using fine-tuned transformer models.' },
     { icon: Network, title: 'Entity Graph', desc: 'Extract and visualize relationships between public figures, organizations, and locations.' },
@@ -780,22 +811,17 @@ const LandingPage = () => {
               <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 border border-ink/10 dark:border-paper/10 divide-x divide-ink/10 dark:divide-paper/10">
-            {[
-              { target: realArticleCount || 1000, suffix: '+', label: 'Articles Analyzed' },
-              { target: 15, suffix: '', label: 'News Sources' },
-              { target: 92, suffix: '%', label: 'Classification Accuracy' },
-            ].map((s, i) => (
-              <motion.div
-                key={i}
-                className="text-center p-8"
-                variants={staggerItem}
-              >
-                <AnimatedCounter target={s.target} suffix={s.suffix} />
-                <div className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mt-2">{s.label}</div>
-              </motion.div>
-            ))}
+          <div className="grid overflow-hidden border border-ink/20 dark:border-paper/20 lg:grid-cols-[1.15fr_.85fr]">
+            <motion.div variants={staggerItem} className="relative flex min-h-[220px] flex-col justify-between overflow-hidden bg-[#171512] p-7 text-[#F4F0E8] sm:p-9">
+              <span className="relative z-10 font-mono text-[9px] uppercase tracking-[0.2em] text-[#D4A574]">Archive / indexed stories</span>
+              <div className="relative z-10 mt-8"><span className="font-['Playfair_Display'] text-6xl font-bold tracking-tight sm:text-7xl">{realArticleCount===null?'—':<AnimatedCounter target={realArticleCount} suffix="+"/>}</span><p className="mt-2 max-w-sm text-[10px] uppercase tracking-[0.17em] text-[#C8BFB1]">Articles indexed across the public news archive</p></div>
+              <div className="pointer-events-none absolute -right-10 -top-12 h-60 w-60 rounded-full border border-[#D4A574]/15"/><div className="pointer-events-none absolute -right-1 -top-2 h-40 w-40 rounded-full border border-[#D4A574]/10"/>
+            </motion.div>
+            <div className="grid divide-y divide-ink/15 bg-[#FBF8F1] dark:divide-paper/15 dark:bg-[#171512]">
+              {[{target:realSourceCount,label:'Source labels indexed',note:'Distinct labels in the public archive'}, {target:16,label:'State & territory areas',note:'13 states and 3 federal territories'}].map((m,i)=><motion.div key={m.label} variants={staggerItem} className="flex min-h-[110px] items-center justify-between gap-4 px-6 py-5 sm:px-8"><div><p className="font-mono text-[9px] uppercase tracking-[0.16em] text-accent">0{i+1} / Coverage</p><p className="mt-1 font-['Playfair_Display'] text-lg font-bold text-ink dark:text-paper">{m.label}</p><p className="mt-1 text-[10px] leading-relaxed text-ink-muted dark:text-ink-faint">{m.note}</p></div><span className="font-['Playfair_Display'] text-4xl font-bold text-ink dark:text-paper">{m.target===null?'—':<AnimatedCounter target={m.target}/>}</span></motion.div>)}
+            </div>
           </div>
+
         </div>
       </AnimatedSection>
 
@@ -821,47 +847,26 @@ const LandingPage = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {features.slice(0, 1).map((f) => (
-              <motion.article key={f.title} variants={staggerItem}
-                className="relative overflow-hidden bg-[#171512] text-[#F4F0E8] border border-[#D4A574]/35 p-7 sm:p-9 lg:col-span-7 min-h-[300px] flex flex-col justify-between">
-                <div className="absolute -right-12 -top-14 w-64 h-64 rounded-full border border-[#D4A574]/10 pointer-events-none" />
-                <div className="absolute -right-1 -top-3 w-48 h-48 rounded-full border border-[#D4A574]/10 pointer-events-none" />
-                <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A574] mb-5">01 / Core analysis</p>
-                    <h3 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-bold mb-3">{f.title}</h3>
-                    <p className="max-w-md text-sm leading-relaxed text-[#D8D2C8]">{f.desc}</p>
-                  </div>
-                  <f.icon className="w-7 h-7 text-[#D4A574] shrink-0" strokeWidth={1.4} />
-                </div>
-                <div className="relative z-10 mt-10 grid grid-cols-3 border-t border-[#F4F0E8]/20 pt-4">
+          <div className="grid border border-ink/15 dark:border-paper/15 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <nav aria-label="Feature previews" className="divide-y divide-ink/10 bg-[#FBF8F1] dark:divide-paper/10 dark:bg-[#171512]">
+              {features.map((f,i)=><button key={f.title} type="button" onClick={()=>setActiveFeature(i)} aria-pressed={activeFeature===i} className={`group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors ${activeFeature===i?'bg-[#EEE5D6] dark:bg-[#262119]':'hover:bg-[#F3EEE5] dark:hover:bg-[#201D18]'}`}>
+                <span className={`font-mono text-[10px] ${activeFeature===i?'text-accent':'text-ink-faint'}`}>{String(i+1).padStart(2,'0')}</span>
+                <span className="min-w-0 flex-1"><span className={`block truncate font-['Playfair_Display'] text-base font-bold ${activeFeature===i?'text-ink dark:text-paper':'text-ink-muted dark:text-ink-faint'}`}>{f.title}</span><span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.12em] text-ink-faint">{['Core analysis','Network view','News movement','Source review','Editorial context','Research output'][i]}</span></span>
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${activeFeature===i?'translate-x-0.5 text-accent':'text-ink-faint'}`}/>
+              </button>)}
+            </nav>
+            <div className="relative min-h-[390px] overflow-hidden bg-[#171512] p-6 text-[#F4F0E8] sm:p-9 lg:min-h-[440px]">
+              <div className="absolute right-6 top-6 font-mono text-[8px] uppercase tracking-[0.16em] text-[#C9BDAA]">Interface preview · illustrative</div>
+              <AnimatePresence mode="wait"><motion.div key={activeFeature} initial={prefersReducedMotion?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} exit={prefersReducedMotion?undefined:{opacity:0,y:-6}} transition={{duration:0.25}} className="relative z-10 flex h-full min-h-[330px] flex-col justify-between pt-8">
+                <div><p className="mb-3 font-mono text-[9px] uppercase tracking-[0.2em] text-[#D4A574]">{String(activeFeature+1).padStart(2,'0')} / {features[activeFeature].title}</p><h3 className="max-w-xl font-['Playfair_Display'] text-3xl font-bold sm:text-4xl">{features[activeFeature].title}</h3><p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D0C9BD]">{features[activeFeature].desc}</p></div>
+                <div className="mt-6"><FeatureArtwork index={activeFeature}/></div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   {[
-                    { label: 'Positive', color: '#C67A62', mark: '+' },
-                    { label: 'Neutral', color: '#D4A574', mark: '=' },
-                    { label: 'Negative', color: '#82928B', mark: '−' },
-                  ].map((signal) => (
-                    <div key={signal.label} className="flex items-center gap-2 sm:gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center border text-xs font-mono" style={{ color: signal.color, borderColor: `${signal.color}66` }}>{signal.mark}</span>
-                      <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-[#E5DED3]">{signal.label}</span>
-                    </div>
-                  ))}
+                    ['Source trail','Article origin and date'],['Analysis layer','Signals attached to source'],['Review path','Open source to verify context']
+                  ].map((row,i)=><div key={row[0]} className="border-t border-[#F4F0E8]/25 pt-3"><span className="font-mono text-[8px] text-[#D4A574]">0{i+1}</span><p className="mt-1 text-xs font-semibold text-[#F4F0E8]">{row[0]}</p><p className="mt-1 text-[10px] leading-relaxed text-[#BFB6A9]">{row[1]}</p></div>)}
                 </div>
-              </motion.article>
-            ))}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:col-span-5">
-              {features.slice(1).map((f, i) => (
-                <motion.article key={f.title} variants={staggerItem}
-                  className={`group relative min-h-[155px] p-5 sm:p-6 border border-ink/10 dark:border-paper/15 bg-[#FBF8F1]/95 dark:bg-[#171512]/95 hover:border-accent/60 transition-colors ${i === 4 ? 'sm:col-span-2' : ''}`}>
-                  <div className="flex items-start justify-between gap-4 mb-5">
-                    <span className="font-['Playfair_Display'] text-3xl leading-none text-ink/20 dark:text-paper/20">{String(i + 2).padStart(2, '0')}</span>
-                    <f.icon className="w-5 h-5 text-accent group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
-                  </div>
-                  <h3 className="font-['Playfair_Display'] text-xl font-bold text-ink dark:text-paper mb-2">{f.title}</h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-ink-muted dark:text-ink-faint">{f.desc}</p>
-                </motion.article>
-              ))}
+              </motion.div></AnimatePresence>
+              <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full border border-[#D4A574]/15"/><div className="pointer-events-none absolute -bottom-12 -right-8 h-48 w-48 rounded-full border border-[#D4A574]/10"/>
             </div>
           </div>
         </div>
@@ -900,15 +905,26 @@ const LandingPage = () => {
         </div>
       </AnimatedSection>
 
+      {/* ─── ARTICLE CASE STUDY ─── */}
+      <ArticleCaseStudy />
+
       {/* ─── MALAYSIA MAP ─── */}
       <LandingHeatmap />
+
+      <div className="relative overflow-hidden border-y border-[#5A2821] bg-[#822F27] px-6 py-5 text-[#F8F1E7]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#F1C5A5]">From geography to method</p>
+          <p className="font-['Playfair_Display'] text-lg sm:text-xl">Where the story moves <span className="px-2 text-[#E0A16F]">→</span> how we read it.</p>
+          <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#F0D9C9]">06 / 07</span>
+        </div>
+      </div>
 
       {/* ─── TECHNOLOGY STACK ─── */}
       <TechStackBar />
 
       {/* ─── USE CASES ─── */}
       <AnimatedSection className="audience-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
-        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">06 / The readers</div>
+        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">08 / The readers</div>
         <div className="mx-auto max-w-6xl">
           <motion.div variants={staggerItem} className="mb-11 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
             <div><p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">Who uses the signal</p>
@@ -937,7 +953,7 @@ const LandingPage = () => {
 
       {/* ─── FAQ ─── */}
       <AnimatedSection className="faq-editorial-section relative overflow-hidden border-t border-ink/10 dark:border-paper/10 py-20 px-6" variants={staggerContainer}>
-        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">07 / The briefing</div>
+        <div className="absolute top-5 left-6 section-number text-ink-faint dark:text-ink-faint">09 / The briefing</div>
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.72fr_1.28fr]">
           <motion.div variants={staggerItem} className="lg:sticky lg:top-28 lg:self-start">
             <p className="mb-3 text-[10px] font-sans uppercase tracking-[0.24em] text-accent">A quick briefing</p>
@@ -958,89 +974,26 @@ const LandingPage = () => {
       </AnimatedSection>
 
       {/* ─── CTA ─── */}
-      <AnimatedSection className="py-16 px-6 relative" variants={scaleIn}>
-        <div className="absolute top-4 left-6 section-number text-ink-faint dark:text-ink-faint">07 / Get Started</div>
-        <div className="max-w-3xl mx-auto text-center">
-          <motion.div
-            className="relative border-2 border-ink dark:border-paper p-12 overflow-hidden"
-            whileInView={{ opacity: 1, scale: 1 }}
-            initial={{ opacity: 0, scale: 0.95 }}
-            viewport={{ once: true }}
-          >
-            {/* Animated decorative lines */}
-            <motion.div
-              className="absolute top-0 left-0 right-0 h-px bg-accent"
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              style={{ transformOrigin: 'left' }}
-            />
-            <motion.div
-              className="absolute bottom-0 left-0 right-0 h-px bg-accent"
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-              style={{ transformOrigin: 'right' }}
-            />
-            <motion.div
-              className="absolute top-0 left-0 bottom-0 w-px bg-accent"
-              initial={{ scaleY: 0 }}
-              whileInView={{ scaleY: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-              style={{ transformOrigin: 'top' }}
-            />
-            <motion.div
-              className="absolute top-0 right-0 bottom-0 w-px bg-accent"
-              initial={{ scaleY: 0 }}
-              whileInView={{ scaleY: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
-              style={{ transformOrigin: 'bottom' }}
-            />
-
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ink-muted dark:text-ink-faint font-sans mb-4">Get Started</p>
-            <h2 className="font-['Playfair_Display'] text-3xl font-bold text-ink dark:text-paper mb-4">Start analyzing Malaysian news today</h2>
-            <div className="max-w-xs mx-auto flex flex-col items-center gap-1 mb-6">
-              <div className="w-full h-[2px] bg-ink/20 dark:bg-paper/20" />
-              <div className="w-full h-px bg-ink/10 dark:bg-paper/10" />
+      <AnimatedSection className="relative overflow-hidden border-t border-ink/15 bg-[#E9E1D4] px-6 py-14 dark:border-paper/15 dark:bg-[#11100E] sm:py-20" variants={fadeInUp}>
+        <div className="absolute top-5 left-6 font-mono text-[9px] uppercase tracking-[0.2em] text-accent">10 / The next edition</div>
+        <div className="mx-auto grid max-w-6xl border border-ink/20 dark:border-paper/20 lg:grid-cols-[1.1fr_.9fr]">
+          <div className="flex flex-col items-start justify-center p-7 sm:p-12 lg:p-14">
+            <p className="mb-4 font-mono text-[9px] uppercase tracking-[0.2em] text-accent">A clearer view of Malaysian news</p>
+            <h2 className="max-w-xl font-['Playfair_Display'] text-4xl font-bold leading-[1.05] text-ink dark:text-paper sm:text-5xl">Start with the story.<br/><span className="italic font-normal text-accent">Follow the signal.</span></h2>
+            <p className="mt-5 max-w-lg text-sm leading-relaxed text-ink-muted dark:text-ink-faint">Explore indexed coverage, compare the story’s sentiment, and return to the original source when context matters.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <button onClick={()=>navigate('/register')} className="editorial-interactive inline-flex items-center gap-2 bg-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-paper transition-colors hover:bg-accent dark:bg-paper dark:text-ink dark:hover:bg-accent dark:hover:text-paper">Create an account <ArrowRight className="h-4 w-4"/></button>
+              <Link to="/features" className="border-b border-accent pb-1 text-xs font-semibold uppercase tracking-[0.13em] text-ink transition-colors hover:text-accent dark:text-paper">Explore the tools</Link>
             </div>
-
-            {/* Mini feature highlights */}
-            <div className="flex flex-wrap items-center justify-center gap-6 mb-8">
-              {['15+ News Sources', 'Real-Time Analysis', 'Free Forever'].map((item, i) => (
-                <motion.div
-                  key={item}
-                  className="flex items-center gap-2"
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3 + i * 0.1 }}
-                >
-                  <Check className="w-4 h-4 text-accent" />
-                  <span className="text-sm text-ink dark:text-paper font-sans font-medium">{item}</span>
-                </motion.div>
-              ))}
+          </div>
+          <div className="relative flex min-h-[300px] flex-col justify-between overflow-hidden border-t border-ink/20 bg-[#171512] p-7 text-[#F4F0E8] dark:border-paper/20 sm:p-10 lg:border-l lg:border-t-0">
+            <div className="absolute -right-20 -top-24 h-80 w-80 rounded-full border border-[#D4A574]/20"/><div className="absolute -right-7 -top-11 h-56 w-56 rounded-full border border-[#D4A574]/15"/>
+            <p className="relative z-10 font-mono text-[9px] uppercase tracking-[0.2em] text-[#D4A574]">The reading path</p>
+            <div className="relative z-10 space-y-0">
+              {[['01','Collect','Coverage from Malaysian news feeds'],['02','Interpret','Sentiment and entities in context'],['03','Review','Return to the original article']].map(([n,title,desc],i)=><div key={n} className="grid grid-cols-[38px_1fr] gap-3 border-t border-[#F4F0E8]/20 py-4"><span className="font-mono text-[9px] text-[#D4A574]">{n}</span><div><p className="font-['Playfair_Display'] text-xl font-bold">{title}</p><p className="mt-1 text-[11px] text-[#C8BFB1]">{desc}</p></div></div>)}
             </div>
-
-            <motion.button
-              onClick={() => navigate('/register')}
-              className="editorial-interactive px-8 py-3.5 text-sm font-semibold tracking-wider uppercase text-paper bg-ink dark:bg-paper dark:text-ink hover:bg-accent dark:hover:bg-accent dark:hover:text-paper transition-colors"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              Get Started Free <ArrowRight className="inline w-4 h-4 ml-1" />
-            </motion.button>
-
-            <Link
-              to="/dashboard"
-              className="block mt-5 text-sm text-ink-muted dark:text-ink-faint hover:text-accent dark:hover:text-accent transition-colors font-sans"
-            >
-              Or explore the dashboard →
-            </Link>
-          </motion.div>
+            <p className="relative z-10 border-t border-[#F4F0E8]/20 pt-3 font-mono text-[8px] uppercase tracking-[0.12em] text-[#BDB3A5]">An analytical signal—not a replacement for source reporting.</p>
+          </div>
         </div>
       </AnimatedSection>
 
