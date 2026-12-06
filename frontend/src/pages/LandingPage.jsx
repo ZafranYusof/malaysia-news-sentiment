@@ -850,16 +850,20 @@ const LandingPage = () => {
           <div className="grid border border-ink/15 dark:border-paper/15 lg:grid-cols-[300px_minmax(0,1fr)]">
             <nav aria-label="Feature previews" className="divide-y divide-ink/10 bg-[#FBF8F1] dark:divide-paper/10 dark:bg-[#171512]">
               {features.map((f,i)=><button key={f.title} type="button" onClick={()=>setActiveFeature(i)} aria-pressed={activeFeature===i} className={`group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors ${activeFeature===i?'bg-[#EEE5D6] dark:bg-[#262119]':'hover:bg-[#F3EEE5] dark:hover:bg-[#201D18]'}`}>
-                <span className={`font-mono text-[10px] ${activeFeature===i?'text-accent':'text-ink-faint'}`}>{String(i+1).padStart(2,'0')}</span>
+                <span className="flex items-center gap-2"><i aria-hidden="true" className={`h-[7px] w-[7px] rotate-45 transition-colors ${activeFeature===i?'bg-[#B4483B] shadow-[2px_2px_0_0_rgba(180,72,59,0.22)]':'bg-transparent'}`}/><span className={`font-mono text-[10px] ${activeFeature===i?'text-accent':'text-ink-faint'}`}>{String(i+1).padStart(2,'0')}</span></span>
                 <span className="min-w-0 flex-1"><span className={`block truncate font-['Playfair_Display'] text-base font-bold ${activeFeature===i?'text-ink dark:text-paper':'text-ink-muted dark:text-ink-faint'}`}>{f.title}</span><span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.12em] text-ink-faint">{['Core analysis','Network view','News movement','Source review','Editorial context','Research output'][i]}</span></span>
                 <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${activeFeature===i?'translate-x-0.5 text-accent':'text-ink-faint'}`}/>
               </button>)}
             </nav>
             <div className="relative min-h-[390px] overflow-hidden bg-[#171512] p-6 text-[#F4F0E8] sm:p-9 lg:min-h-[440px]">
-              <div className="absolute right-6 top-6 font-mono text-[8px] uppercase tracking-[0.16em] text-[#C9BDAA]">Interface preview · illustrative</div>
-              <AnimatePresence mode="wait"><motion.div key={activeFeature} initial={prefersReducedMotion?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} exit={prefersReducedMotion?undefined:{opacity:0,y:-6}} transition={{duration:0.25}} className="relative z-10 flex h-full min-h-[330px] flex-col justify-between pt-8">
+              <div className="relative z-10 mb-2 flex items-center justify-between border-b border-[#F4F0E8]/20 pb-3 pr-1">
+                <div className="flex items-center gap-1.5" aria-hidden="true"><i className="h-2 w-2 bg-[#B4483B]"/><i className="h-2 w-2 bg-[#D4A574]"/><i className="h-2 w-2 bg-[#79A9AE]"/></div>
+                <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#C9BDAA]">Interface preview · illustrative</span>
+                <span className="border border-[#D4A574]/50 px-1.5 py-0.5 font-mono text-[8px] text-[#E0C29E]">0{activeFeature+1}</span>
+              </div>
+              <AnimatePresence mode="wait"><motion.div key={activeFeature} initial={prefersReducedMotion?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} exit={prefersReducedMotion?undefined:{opacity:0,y:-6}} transition={{duration:0.25}} className="relative z-10 flex h-full min-h-[330px] flex-col justify-between pt-2">
                 <div><p className="mb-3 font-mono text-[9px] uppercase tracking-[0.2em] text-[#D4A574]">{String(activeFeature+1).padStart(2,'0')} / {features[activeFeature].title}</p><h3 className="max-w-xl font-['Playfair_Display'] text-3xl font-bold sm:text-4xl">{features[activeFeature].title}</h3><p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D0C9BD]">{features[activeFeature].desc}</p></div>
-                <div className="mt-6"><FeatureArtwork index={activeFeature}/></div>
+                <div className="relative mt-6 border border-[#D4A574]/35 bg-[#201D18] p-1.5 shadow-[4px_4px_0_0_rgba(212,165,116,0.18)]"><FeatureArtwork index={activeFeature}/></div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   {[
                     ['Source trail','Article origin and date'],['Analysis layer','Signals attached to source'],['Review path','Open source to verify context']
